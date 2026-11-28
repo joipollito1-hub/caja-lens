@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0 5%;
+    --foreground: 245 245 245%;
+    --card: 10 10 10%;
+    --card-foreground: 245 245 245%;
+    --popover: 10 10 10%;
+    --popover-foreground: 245 245 245%;
+    --primary: 255 0 184%;
+    --primary-foreground: 245 245 245%;
+    --secondary: 26 26 26%;
+    --secondary-foreground: 245 245 245%;
+    --muted: 26 26 26%;
+    --muted-foreground: 163 163 163%;
+    --accent: 26 26 26%;
+    --accent-foreground: 245 245 245%;
+    --destructive: 0 0 0%;
+    --destructive-foreground: 245 245 245%;
+    --border: 255 255 255 / 10%;
+    --input: 255 255 255 / 10%;
+    --ring: 255 0 184%;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 0 0 5%;
+    --foreground: 245 245 245%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  body {
+    background: #050505;
+    color: #F5F5F5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  input, select, textarea {
+    background: #111111;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #F5F5F5;
+    color-scheme: dark;
+  }
+  input::placeholder, textarea::placeholder {
+    color: #6B7280;
+  }
+  input[type="date"], input[type="datetime-local"], input[type="time"] {
+    color-scheme: dark;
+    padding-right: 0.75rem;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) opacity(0.6);
+    cursor: pointer;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    filter: invert(1) opacity(0.5);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* scrollbars discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.08) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,0,184,0.35);
+}
+
+.app-drag { -webkit-app-region: drag; }
+.app-no-drag { -webkit-app-region: no-drag; }

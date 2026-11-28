@@ -1,0 +1,7 @@
+node_modules
+.next
+dist-electron
+.git
+*.db
+.env
+.env.local
