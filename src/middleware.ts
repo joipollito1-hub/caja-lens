@@ -60,6 +60,7 @@ export async function middleware(request: NextRequest) {
 
   if (pathname.startsWith("/api/auth")) return withSecurityHeaders(NextResponse.next())
   if (pathname.startsWith("/api/")) return withSecurityHeaders(NextResponse.next())
+  if (pathname.startsWith("/updates/")) return withSecurityHeaders(NextResponse.next())
   if (/\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|txt|woff2?|ttf|map)$/i.test(pathname)) return withSecurityHeaders(NextResponse.next())
 
   const sessionValid = await hasValidSessionCookie(rawCookie)
@@ -81,6 +82,12 @@ export async function middleware(request: NextRequest) {
       return withSecurityHeaders(res)
     }
     return withSecurityHeaders(NextResponse.next())
+  }
+
+  // Si WEB_MONITOR_ONLY=true (servidor web en Fly.io), bloquear/redirigir el panel de escritorio
+  if (process.env.WEB_MONITOR_ONLY === "true") {
+    const dest = sessionValid ? "/web" : "/web/login"
+    return withSecurityHeaders(NextResponse.redirect(new URL(dest, request.url)))
   }
 
   // Desktop app routes

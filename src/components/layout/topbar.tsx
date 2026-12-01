@@ -2,11 +2,12 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
-import { Menu, Plus, Minus, Square, X, Camera, LogOut } from "lucide-react"
+import { Menu, Plus, Minus, Square, X, Camera, LogOut, Wallet } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { UserAvatar } from "@/components/user-avatar"
 import { ProfileDialog } from "@/components/profile-dialog"
+import { AddCashDialog } from "@/components/add-cash-dialog"
 import { cn } from "@/lib/utils"
 import { fmtDate } from "@/lib/format"
 import type { SessionUser } from "@/lib/auth"
@@ -23,6 +24,7 @@ export function Topbar({ user }: { user: SessionUser }) {
   const searchParams = useSearchParams()
   const [period, setPeriod] = useState(searchParams.get("period") || "day")
   const [profileOpen, setProfileOpen] = useState(false)
+  const [addCashOpen, setAddCashOpen] = useState(false)
   const currentDate = fmtDate(new Date(), "dd/MM/yyyy")
   const isElectron = typeof window !== "undefined" && !!(window as any).cajaLens
 
@@ -45,6 +47,9 @@ export function Topbar({ user }: { user: SessionUser }) {
               </button>
             ))}
           </div>
+          <Button variant="outline" size="sm" className="h-8 text-xs border-white/10 bg-white/[0.03] hover:bg-white/[0.08]" onClick={() => setAddCashOpen(true)}>
+            <Wallet className="h-3.5 w-3.5 mr-1.5 text-[#FF00B8]" /> Agregar dinero
+          </Button>
           <Button variant="magenta" size="sm" className="h-8 text-xs" onClick={() => router.push("/dashboard/registro")}>
             <Plus className="h-3.5 w-3.5 mr-1.5" /> Registrar movimiento
           </Button>
@@ -85,6 +90,7 @@ export function Topbar({ user }: { user: SessionUser }) {
         </div>
       </header>
       <ProfileDialog open={profileOpen} onOpenChange={setProfileOpen} user={user} />
+      <AddCashDialog open={addCashOpen} onOpenChange={setAddCashOpen} />
     </>
   )
 }

@@ -4,17 +4,30 @@ import { money, fmtDate, fmtDateTime, startOfDayTz, endOfDayTz } from "@/lib/for
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FlowChart, Donut } from "@/components/dashboard/dashboard-charts"
 import { AlertTriangle } from "lucide-react"
+import Link from "next/link"
 
 export const dynamic = "force-dynamic"
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams?: { period?: string } }) {
+  const period = ["day", "month", "year"].includes(searchParams?.period || "") ? (searchParams!.period as "day" | "month" | "year") : "day"
   const now = new Date()
   const start = startOfDayTz(now)
   const end = endOfDayTz(now)
+  const ymd = fmtDate(start, "yyyy-MM-dd")
+  const [yearStr, monthStr] = ymd.split("-")
+  const monthNum = Number(monthStr)
+  const yearNum = Number(yearStr)
+  const prevMonthYear = monthNum === 1 ? yearNum - 1 : yearNum
+  const prevMonthNum = monthNum === 1 ? 12 : monthNum - 1
+  const monthStart = startOfDayTz(new Date(`${yearStr}-${monthStr}-01T12:00:00`))
+  const prevMonthStart = startOfDayTz(new Date(`${prevMonthYear}-${String(prevMonthNum).padStart(2, "0")}-01T12:00:00`))
+  const yearStart = startOfDayTz(new Date(`${yearStr}-01-01T12:00:00`))
+  const queryStart = prevMonthStart < yearStart ? prevMonthStart : yearStart
 
-  const [accounts, todayMovements, todayShift, openShift, latestShift, weekMovements, lastClosedShift] = await Promise.all([
+  const [accounts, todayMovements, rangeMovements, todayShift, openShift, latestShift, weekMovements, lastClosedShift] = await Promise.all([
     getAccountBalances(),
     db.movement.findMany({ where: { date: { gte: start, lte: end }, status: "VALID" }, include: { account: true } }),
+    db.movement.findMany({ where: { date: { gte: queryStart, lte: end }, status: "VALID" }, include: { account: true } }),
     getShiftByDate(now),
     getCurrentOpenShift(),
     getLatestShift(),
@@ -23,9 +36,25 @@ export default async function DashboardPage() {
   ])
   const shift = todayShift || openShift || latestShift
 
-  const flow = calcNetFlow(todayMovements)
-  const cashIncome = todayMovements.filter((m) => m.type === "INCOME" && m.account.type === "CASH").reduce((s, m) => s + Number(m.amount), 0)
-  const yapeIncome = todayMovements.filter((m) => m.type === "INCOME" && m.account.type === "YAPE").reduce((s, m) => s + Number(m.amount), 0)
+  const monthMovements = rangeMovements.filter((m) => m.date >= monthStart)
+  const prevMonthMovements = rangeMovements.filter((m) => m.date >= prevMonthStart && m.date < monthStart)
+  const yearMovements = rangeMovements.filter((m) => m.date >= yearStart)
+  const periodMovements = period === "year" ? yearMovements : period === "month" ? monthMovements : todayMovements
+  const periodLabel = period === "year" ? "este año" : period === "month" ? "este mes" : "hoy"
+  const periodSalesLabel = period === "year" ? "Ventas · año" : period === "month" ? "Ventas · mes" : "Ventas hoy"
+
+  const dayFlow = calcNetFlow(todayMovements)
+  const monthFlow = calcNetFlow(monthMovements)
+  const prevMonthFlow = calcNetFlow(prevMonthMovements)
+  const yearFlow = calcNetFlow(yearMovements)
+  const flow = period === "year" ? yearFlow : period === "month" ? monthFlow : dayFlow
+  const cashIncome = periodMovements.filter((m) => m.type === "INCOME" && m.account.type === "CASH").reduce((s, m) => s + Number(m.amount), 0)
+  const yapeIncome = periodMovements.filter((m) => m.type === "INCOME" && m.account.type === "YAPE").reduce((s, m) => s + Number(m.amount), 0)
+
+  const monthExpenseRatio = monthFlow.income > 0 ? Math.round((monthFlow.expense / monthFlow.income) * 100) : 0
+  const monthExpenseDelta = prevMonthFlow.expense > 0
+    ? Math.round(((monthFlow.expense - prevMonthFlow.expense) / prevMonthFlow.expense) * 100)
+    : null
   const lastDiff = (Number(lastClosedShift?.cashDifference ?? 0) + Number(lastClosedShift?.yapeDifference ?? 0))
   const receivable = Number((shift as any)?.expectedReceivableBalance ?? (shift as any)?.openingReceivableBalance ?? 0)
   const totalReferencia = accounts.total + receivable
@@ -45,7 +74,7 @@ export default async function DashboardPage() {
   const weekData = Object.entries(days).map(([date, v]) => ({ date, ...v }))
 
   const catMap: Record<string, number> = {}
-  for (const m of todayMovements.filter((m) => m.type === "EXPENSE" || m.type === "WITHDRAWAL")) {
+  for (const m of periodMovements.filter((m) => m.type === "EXPENSE" || m.type === "WITHDRAWAL")) {
     catMap[m.category] = (catMap[m.category] || 0) + Number(m.amount)
   }
   const expenseByCat = Object.entries(catMap).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value)
@@ -94,12 +123,82 @@ export default async function DashboardPage() {
         <Metric label="Yape" value={money(accounts.yape)} note="Billetera" />
         <Metric label="Por cobrar" value={money(receivable)} note="Fiado pendiente" accent="#F59E0B" />
         <Metric label="Total ref. POS" value={money(totalReferencia)} note="Disponible + por cobrar" />
-        <Metric label="Ventas hoy" value={money(flow.income)} note={`Efec. ${money(cashIncome)} · Yape ${money(yapeIncome)}`} accent="#10B981" />
-        <Metric label="Gastos operativos" value={money(flow.expense)} note="Solo negocio" />
-        <Metric label="Retiros personales" value={money(flow.withdrawals)} note="No operativos" />
+        <Metric label={periodSalesLabel} value={money(flow.income)} note={`Efec. ${money(cashIncome)} · Yape ${money(yapeIncome)}`} accent="#10B981" />
+        <Metric label="Gastos de tienda" value={money(flow.expense)} note={`Solo negocio · ${periodLabel}`} />
+        <Metric label="Retiros personales" value={money(flow.withdrawals)} note={`Uso personal · ${periodLabel}`} />
         <Metric label="Flujo neto" value={money(flow.net)} note="Ingresos - gastos" accent={flow.net >= 0 ? "#10B981" : "#FF00B8"} />
         <Metric label="Dif. último cierre" value={money(lastDiff)} note={lastClosedShift ? fmtDate(lastClosedShift.date, "dd/MM/yyyy") : "Sin cierres"} accent={lastDiff === 0 ? "#10B981" : "#FF00B8"} />
       </div>
+
+      <Card className="bg-[#0B0B0B]">
+        <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2">
+          <div>
+            <CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Gastos de la Tienda · Hoy / Este mes / Este año</CardTitle>
+            <p className="text-[11px] text-[#737373] mt-0.5">Gastos operativos del negocio (luz, internet, compras) separados de tus retiros personales</p>
+          </div>
+          <div className="flex items-center gap-3 text-[11px]">
+            <Link href="/dashboard/billetera" className="font-medium text-[#FF00B8] hover:underline whitespace-nowrap">
+              Mi Billetera →
+            </Link>
+            <Link href="/dashboard/estadisticas" className="font-medium text-[#A3A3A3] hover:text-white whitespace-nowrap">
+              Estadísticas →
+            </Link>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-3">
+            {[
+              { title: "Hoy", sub: fmtDate(start, "dd/MM/yyyy"), f: dayFlow, active: period === "day", extra: dayFlow.income > 0 && (dayFlow.expense + dayFlow.withdrawals) > dayFlow.income ? "Salidas superan ventas hoy" : null },
+              { title: "Este mes", sub: fmtDate(start, "MM/yyyy"), f: monthFlow, active: period === "month", extra: `${monthExpenseRatio}% de ventas${monthExpenseDelta !== null ? ` · ${monthExpenseDelta > 0 ? `+${monthExpenseDelta}%` : `${monthExpenseDelta}%`} vs. mes ant.` : ""}` },
+              { title: "Este año", sub: yearStr, f: yearFlow, active: period === "year", extra: yearFlow.income > 0 ? `${Math.round((yearFlow.expense / yearFlow.income) * 100)}% de ventas del año` : null },
+            ].map((item) => {
+              const totalSalido = item.f.expense + item.f.withdrawals
+              return (
+                <div
+                  key={item.title}
+                  className={`rounded-xl border p-4 transition-colors ${
+                    item.active ? "border-[#FF00B8]/40 bg-[#FF00B8]/[0.04]" : "border-white/[0.06] bg-white/[0.02]"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] font-medium text-[#E5E5E5]">{item.title}</span>
+                    <span className="text-[11px] text-[#737373] tabular-nums">{item.sub}</span>
+                  </div>
+                  <div className="mt-2 flex items-baseline justify-between gap-2">
+                    <div>
+                      <span className="text-[10px] uppercase tracking-wider text-[#737373] block">Gasto de tienda</span>
+                      <span className="text-2xl font-semibold tracking-tight text-white tabular-nums">{money(item.f.expense)}</span>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-[10px] uppercase tracking-wider text-[#737373] block">Total salido</span>
+                      <span className="text-sm font-medium text-[#A3A3A3] tabular-nums">{money(totalSalido)}</span>
+                    </div>
+                  </div>
+                  {item.extra && <p className="mt-1.5 text-[11px] text-[#A3A3A3]">{item.extra}</p>}
+                  <div className="mt-3 pt-2.5 border-t border-white/[0.06] grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <span className="text-[#737373] block">Retiros personales</span>
+                      <span className="text-[#F59E0B] font-medium tabular-nums">{money(item.f.withdrawals)}</span>
+                    </div>
+                    <div>
+                      <span className="text-[#737373] block">Ganancia negocio</span>
+                      <span className={`font-medium tabular-nums ${item.f.net >= 0 ? "text-[#10B981]" : "text-[#FF00B8]"}`}>{money(item.f.net)}</span>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+            <span className="text-[#A3A3A3]">
+              Fórmula ({periodLabel}): <strong className="text-white tabular-nums">{money(flow.income)}</strong> ventas − <strong className="text-white tabular-nums">{money(flow.expense)}</strong> tienda = <strong className={flow.net >= 0 ? "text-[#10B981] tabular-nums" : "text-[#FF00B8] tabular-nums"}>{money(flow.net)}</strong> ganancia negocio
+            </span>
+            <span className="text-[#737373] tabular-nums">
+              Tras retiros ({money(flow.withdrawals)}): <strong className="text-[#E5E5E5]">{money(flow.net - flow.withdrawals)}</strong>
+            </span>
+          </div>
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2 bg-[#0B0B0B]">
@@ -107,7 +206,7 @@ export default async function DashboardPage() {
           <CardContent><FlowChart data={weekData} /></CardContent>
         </Card>
         <Card className="bg-[#0B0B0B]">
-          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Ventas por método · hoy</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Ventas por método · {periodLabel}</CardTitle></CardHeader>
           <CardContent>
             <Donut data={[{ name: "Efectivo", value: cashIncome }, { name: "Yape", value: yapeIncome }].filter((d) => d.value > 0)} />
             <div className="mt-4 space-y-2 text-[13px]">
@@ -120,7 +219,7 @@ export default async function DashboardPage() {
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card className="bg-[#0B0B0B]">
-          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Gastos por categoría · hoy</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Gastos por categoría · {periodLabel}</CardTitle></CardHeader>
           <CardContent>
             {expenseByCat.length ? (
               <>

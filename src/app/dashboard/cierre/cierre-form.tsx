@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { money } from "@/lib/format"
+import { CashCounter } from "@/components/cash-counter"
 import { useState } from "react"
 
 function Submit() {
@@ -62,6 +63,11 @@ export default function CierreForm({ expectedCash, expectedYape, expectedReceiva
           <div className="rounded-md bg-white/5 p-3"><p className="text-[#A3A3A3] text-xs">Yape esperado (sistema)</p><p className="text-[#F5F5F5] font-semibold">{money(expectedYape)}</p></div>
           <div className="rounded-md bg-white/5 p-3"><p className="text-[#A3A3A3] text-xs">Por cobrar esperado (sistema)</p><p className="text-amber-400 font-semibold">{money(expectedReceivable)}</p></div>
         </div>
+
+        <CashCounter
+          applyLabel="Pasar a Efectivo real contado"
+          onApply={(total) => setCash(total)}
+        />
 
         <form action={action} className="grid gap-4 sm:grid-cols-2" onSubmit={(e) => {
           const msg = hasDiff

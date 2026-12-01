@@ -54,6 +54,16 @@ const syncSchema = z.object({
     openedAt: z.string().nullable().optional(),
     closedAt: z.string().nullable().optional(),
   })).optional().default([]),
+  transfers: z.array(z.object({
+    id: z.string().min(1),
+    date: z.string(),
+    fromAccountId: z.string().min(1),
+    toAccountId: z.string().min(1),
+    amount: z.number().finite(),
+    reason: z.string().nullable().optional(),
+    createdByUserId: z.string().min(1),
+    createdAt: z.string().nullable().optional(),
+  })).optional().default([]),
   movements: z.array(z.object({
     id: z.string().min(1),
     date: z.string(),
@@ -98,7 +108,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payload de sincronización inválido" }, { status: 400 })
   }
 
-  const { users, accounts, shifts, movements, sales } = parsed.data
+  const { users, accounts, shifts, transfers, movements, sales } = parsed.data
 
   let synced = 0
   try {
@@ -140,13 +150,35 @@ export async function POST(req: Request) {
       synced++
     }
 
+    const knownTransferIds = new Set<string>()
+    for (const t of transfers) {
+      const data: any = {
+        date: new Date(t.date),
+        fromAccountId: t.fromAccountId,
+        toAccountId: t.toAccountId,
+        amount: t.amount,
+        reason: t.reason ?? null,
+        createdByUserId: t.createdByUserId,
+        createdAt: t.createdAt ? new Date(t.createdAt) : new Date(),
+      }
+      await db.transfer.upsert({ where: { id: t.id }, update: data, create: { id: t.id, ...data } })
+      knownTransferIds.add(t.id)
+      synced++
+    }
+
     for (const m of movements) {
+      let safeTransferId: string | null = m.transferId ?? null
+      if (safeTransferId && !knownTransferIds.has(safeTransferId)) {
+        const exists = await db.transfer.findUnique({ where: { id: safeTransferId }, select: { id: true } })
+        if (!exists) safeTransferId = null
+        else knownTransferIds.add(safeTransferId)
+      }
       const data: any = {
         date: new Date(m.date), time: m.time ?? null, type: m.type,
         accountId: m.accountId ?? null, method: m.method ?? null, category: m.category ?? null,
         amount: m.amount ?? 0, description: m.description ?? null, status: m.status ?? "VALID",
         reference: m.reference ?? null, createdByUserId: m.createdByUserId ?? null,
-        shiftId: m.shiftId ?? null, transferId: m.transferId ?? null,
+        shiftId: m.shiftId ?? null, transferId: safeTransferId,
         createdAt: m.createdAt ? new Date(m.createdAt) : new Date(),
       }
       await db.movement.upsert({ where: { id: m.id }, update: data, create: { id: m.id, ...data } })

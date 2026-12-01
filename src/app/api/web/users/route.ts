@@ -59,6 +59,14 @@ export async function DELETE(req: Request) {
     if (admins <= 1) return NextResponse.json({ error: "No puedes eliminar el último administrador." }, { status: 400 })
   }
 
-  await db.user.delete({ where: { id } })
-  return NextResponse.json({ ok: true })
+  try {
+    await db.user.delete({ where: { id } })
+    return NextResponse.json({ ok: true, deactivated: false })
+  } catch (err: any) {
+    if (err?.code === "P2003" || String(err?.message || "").includes("Foreign key")) {
+      await db.user.update({ where: { id }, data: { active: false } })
+      return NextResponse.json({ ok: true, deactivated: true })
+    }
+    throw err
+  }
 }

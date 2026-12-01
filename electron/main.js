@@ -1,9 +1,16 @@
-const { app, BrowserWindow, shell, ipcMain, nativeTheme } = require("electron")
+const { app, BrowserWindow, shell, ipcMain, nativeTheme, dialog } = require("electron")
 const path = require("path")
 const fs = require("fs")
 const crypto = require("crypto")
 const { spawn } = require("child_process")
 const http = require("http")
+
+let autoUpdater = null
+try {
+  autoUpdater = require("electron-updater").autoUpdater
+} catch {
+  autoUpdater = null
+}
 
 let mainWindow
 let serverProcess
@@ -38,8 +45,28 @@ function getOrCreateJwtSecret(dataDir) {
   }
 }
 
+function loadDataEnv(dataDir) {
+  const envFile = path.join(dataDir, "sync.env")
+  try {
+    if (!fs.existsSync(envFile)) return
+    const lines = fs.readFileSync(envFile, "utf8").split(/\r?\n/)
+    for (const raw of lines) {
+      const line = raw.trim()
+      if (!line || line.startsWith("#")) continue
+      const eq = line.indexOf("=")
+      if (eq <= 0) continue
+      const k = line.slice(0, eq).trim()
+      const v = line.slice(eq + 1).trim().replace(/^["']|["']$/g, "")
+      if (k && !(k in process.env)) process.env[k] = v
+    }
+  } catch (e) {
+    console.error("No se pudo leer sync.env", e)
+  }
+}
+
 function ensureEnv() {
   const dataDir = getDataDir()
+  loadDataEnv(dataDir)
   const dbFile = path.join(dataDir, "caja-lens.db")
   ensureDb(dbFile)
   const dbPath = dbFile.replace(/\\/g, "/")
@@ -231,9 +258,47 @@ async function createWindow() {
   }
 }
 
+function setupAutoUpdater() {
+  if (isDev() || !autoUpdater) return
+  autoUpdater.autoDownload = true
+  autoUpdater.autoInstallOnAppQuit = true
+
+  autoUpdater.on("error", (err) => {
+    console.warn("[updater] error:", err?.message || err)
+  })
+
+  autoUpdater.on("update-downloaded", async (info) => {
+    try {
+      const res = await dialog.showMessageBox(mainWindow || undefined, {
+        type: "info",
+        title: "Actualización disponible",
+        message: `Se descargó Caja Lens v${info?.version || "nueva"}.`,
+        detail: "Puedes reiniciar ahora para instalarla. Tus datos, turnos y ventas se mantendrán intactos.",
+        buttons: ["Reiniciar y actualizar", "Más tarde"],
+        defaultId: 0,
+        cancelId: 1,
+      })
+      if (res.response === 0) {
+        autoUpdater.quitAndInstall(false, true)
+      }
+    } catch (e) {
+      console.warn("[updater] dialog error:", e)
+    }
+  })
+
+  setTimeout(() => {
+    autoUpdater.checkForUpdates().catch(() => {})
+  }, 6000)
+
+  setInterval(() => {
+    autoUpdater.checkForUpdates().catch(() => {})
+  }, 4 * 60 * 60 * 1000)
+}
+
 app.whenReady().then(async () => {
   ensureEnv()
   await createWindow()
+  setupAutoUpdater()
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow() })
 })
 

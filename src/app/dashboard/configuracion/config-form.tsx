@@ -24,7 +24,7 @@ function DeleteUserButton({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variant="ghost" className="h-8 px-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10">Eliminar</Button>
       {state?.error && <span className="text-[11px] text-[#FF00B8]">{state.error}</span>}
-      {state?.ok && <span className="text-[11px] text-emerald-400">Eliminado</span>}
+      {state?.ok && <span className="text-[11px] text-emerald-400">{state.deactivated ? "Desactivado (con historial)" : "Eliminado"}</span>}
     </form>
   )
 }

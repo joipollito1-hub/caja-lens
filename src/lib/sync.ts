@@ -5,9 +5,10 @@ import { db } from "./db"
 export type SyncResult = { ok: boolean; synced: number; error?: string }
 
 async function gatherPayload() {
-  const [accounts, shifts, movements, sales, users] = await Promise.all([
+  const [accounts, shifts, transfers, movements, sales, users] = await Promise.all([
     db.account.findMany(),
     db.shift.findMany(),
+    db.transfer.findMany(),
     db.movement.findMany(),
     db.saleSummary.findMany(),
     db.user.findMany(),
@@ -30,6 +31,16 @@ async function gatherPayload() {
       notes: s.notes, openedByUserId: s.openedByUserId, closedByUserId: s.closedByUserId,
       openedAt: s.openedAt.toISOString(), closedAt: s.closedAt?.toISOString() || null,
       updatedAt: s.updatedAt.toISOString(),
+    })),
+    transfers: transfers.map((t) => ({
+      id: t.id,
+      date: t.date.toISOString(),
+      fromAccountId: t.fromAccountId,
+      toAccountId: t.toAccountId,
+      amount: Number(t.amount),
+      reason: t.reason,
+      createdByUserId: t.createdByUserId,
+      createdAt: t.createdAt.toISOString(),
     })),
     movements: movements.map((m) => ({
       id: m.id, date: m.date.toISOString(), time: m.time, type: m.type,

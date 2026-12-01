@@ -9,11 +9,15 @@ import { requireAuth, requireAdmin, auditLog } from "@/lib/auth"
 import { movementSchema, transferSchema, saleSchema, openShiftSchema, closeShiftSchema, creditSaleSchema, creditCollectionSchema, voidMovementSchema, updateProfileSchema } from "@/lib/validations"
 import { startOfDayTz, endOfDayTz } from "@/lib/format"
 import { computeExpectedBalances } from "@/lib/finance"
+import { syncAll } from "@/lib/sync"
 
 type Tx = Prisma.TransactionClient
 
 function revalidateAll() {
   ;["/dashboard", "/dashboard/registro", "/dashboard/movimientos", "/dashboard/ventas", "/dashboard/gastos", "/dashboard/transferencias", "/dashboard/cierre", "/dashboard/estadisticas", "/dashboard/historial", "/dashboard/configuracion"].forEach((p) => revalidatePath(p))
+  if (process.env.SYNC_REMOTE_URL && process.env.SYNC_SECRET) {
+    void syncAll().catch(() => {})
+  }
 }
 
 function movementSign(type: string) {
@@ -375,6 +379,58 @@ export async function createTransfer(_: any, formData: FormData) {
   }
 }
 
+export async function addCashInjection(_: any, formData: FormData) {
+  try {
+    const session = await requireAuth()
+    const parsed = z.object({
+      accountType: z.enum(["CASH", "YAPE"]).default("CASH"),
+      amount: z.number().finite().positive("El monto debe ser mayor a 0"),
+      note: z.string().max(140).optional(),
+    }).safeParse({
+      accountType: str(formData.get("accountType") || "CASH"),
+      amount: num(formData.get("amount")),
+      note: optStr(formData.get("note")),
+    })
+    if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message || "Datos inválidos." }
+    const { accountType, amount, note } = parsed.data
+    const now = new Date()
+
+    const result = await db.$transaction(async (tx) => {
+      const open = await ensureOpenShiftTx(tx, now, session.id)
+      if ("error" in open) return { ok: false as const, error: open.error }
+
+      const account = await tx.account.findFirst({ where: { type: accountType, active: true } })
+      if (!account) return { ok: false as const, error: "Cuenta no encontrada." as const }
+
+      const movement = await tx.movement.create({
+        data: {
+          date: startOfDayTz(now),
+          time: now.toTimeString().slice(0, 5),
+          type: "INCOME",
+          accountId: account.id,
+          method: account.type,
+          category: "Reposición de caja",
+          amount,
+          description: note || `Ingreso directo a ${account.name}`,
+          status: "VALID",
+          createdByUserId: session.id,
+          shiftId: open.shift.id,
+        },
+      })
+      await tx.account.update({ where: { id: account.id }, data: { balance: { increment: amount } } })
+      await refreshShiftExpectedTx(tx, open.shift.id)
+      await auditLog({ userId: session.id, action: "CASH_INJECTION", entity: "Movement", entityId: movement.id, newData: { accountType, amount, note }, tx })
+      return { ok: true as const }
+    })
+
+    if ("error" in result) return result
+    revalidateAll()
+    return result
+  } catch (e: any) {
+    return { ok: false as const, error: e?.message || "Error al agregar dinero a caja." }
+  }
+}
+
 export async function createSaleSummary(_: any, formData: FormData) {
   try {
     const session = await requireAuth()
@@ -598,10 +654,20 @@ export async function deleteUser(_: any, formData: FormData) {
       const admins = await db.user.count({ where: { role: "ADMIN", active: true } })
       if (admins <= 1) return { ok: false as const, error: "No puedes eliminar el último administrador." }
     }
-    await db.user.delete({ where: { id } })
-    await auditLog({ userId: session.id, action: "DELETE_USER", entity: "User", entityId: id, previousData: { email: target.email, role: target.role } })
-    revalidateAll()
-    return { ok: true }
+    try {
+      await db.user.delete({ where: { id } })
+      await auditLog({ userId: session.id, action: "DELETE_USER", entity: "User", entityId: id, previousData: { email: target.email, role: target.role } })
+      revalidateAll()
+      return { ok: true as const, deactivated: false }
+    } catch (delErr: any) {
+      if (delErr?.code === "P2003" || String(delErr?.message || "").includes("Foreign key")) {
+        await db.user.update({ where: { id }, data: { active: false } })
+        await auditLog({ userId: session.id, action: "DEACTIVATE_USER", entity: "User", entityId: id, previousData: { email: target.email, role: target.role } })
+        revalidateAll()
+        return { ok: true as const, deactivated: true }
+      }
+      throw delErr
+    }
   } catch (e: any) {
     return { ok: false as const, error: e?.message || "Error al eliminar usuario." }
   }

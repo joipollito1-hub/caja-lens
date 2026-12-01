@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { businessDateStr, money } from "@/lib/format"
+import { CashCounter } from "@/components/cash-counter"
 import { useState } from "react"
 
 function Submit({ disabled }: { disabled?: boolean }) {
@@ -48,6 +49,11 @@ export default function VentasForm({ openingCash, openingYape, openingReceivable
         <Mini title="Por cobrar base" value={money(currentReceivable)} sub="Antes de ventas del día" />
         <Mini title="Apertura" value={`${money(openingCash)} / ${money(openingYape)} / ${money(openingReceivable)}`} sub="Efec / Yape / Fiado" />
       </div>
+
+      <CashCounter
+        applyLabel="Pasar a Efectivo total ahora"
+        onApply={(total) => setCashNow(total)}
+      />
 
       <Card className="border-white/10 bg-[#0A0A0A]">
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Cuadre de ventas</CardTitle></CardHeader>

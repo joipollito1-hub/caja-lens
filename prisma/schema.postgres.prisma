@@ -1,0 +1,171 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("OPERATOR") // ADMIN | OPERATOR
+  active       Boolean  @default(true)
+  avatarUrl    String?
+  bannerUrl    String?
+  bio          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  movements        Movement[]    @relation("MovementCreatedBy")
+  updatedMovements Movement[]    @relation("MovementUpdatedBy")
+  transfers        Transfer[]
+  saleSummaries    SaleSummary[]
+  auditLogs        AuditLog[]
+  shiftsOpened     Shift[]       @relation("ShiftOpener")
+  shiftsClosed     Shift[]       @relation("ShiftCloser")
+}
+
+model Account {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   // CASH | YAPE | OTHER
+  balance   Decimal  @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  movements     Movement[]
+  transfersFrom Transfer[] @relation("TransferFromAccount")
+  transfersTo   Transfer[] @relation("TransferToAccount")
+}
+
+model Shift {
+  id                  String    @id @default(cuid())
+  date                DateTime
+  status              String    @default("OPEN") // OPEN | CLOSED
+  openingCashBalance  Decimal   @default(0)
+  openingYapeBalance  Decimal   @default(0)
+  expectedCashBalance Decimal   @default(0)
+  realCashBalance     Decimal?
+  expectedYapeBalance Decimal   @default(0)
+  realYapeBalance     Decimal?
+  cashDifference      Decimal?
+  yapeDifference      Decimal?
+  openingReceivableBalance  Decimal @default(0)
+  expectedReceivableBalance Decimal @default(0)
+  realReceivableBalance     Decimal?
+  receivableDifference      Decimal?
+  notes               String?
+  openedByUserId      String
+  closedByUserId      String?
+  openedAt            DateTime  @default(now())
+  closedAt            DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  openedBy  User       @relation("ShiftOpener", fields: [openedByUserId], references: [id])
+  closedBy  User?      @relation("ShiftCloser", fields: [closedByUserId], references: [id])
+  movements Movement[]
+
+  @@unique([date])
+  @@index([date])
+  @@index([status])
+}
+
+model Movement {
+  id              String   @id @default(cuid())
+  date            DateTime
+  time            String
+  type            String   // INCOME | EXPENSE | WITHDRAWAL | TRANSFER_IN | TRANSFER_OUT | ADJUSTMENT | OPENING | CLOSING
+  accountId       String
+  method          String   // CASH | YAPE | OTHER
+  category        String
+  amount          Decimal
+  description     String?
+  status          String   @default("VALID") // VALID | VOIDED | ADJUSTED
+  reference       String?
+  createdByUserId String
+  updatedByUserId String?
+  shiftId         String?
+  transferId      String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  account   Account   @relation(fields: [accountId], references: [id])
+  createdBy User      @relation("MovementCreatedBy", fields: [createdByUserId], references: [id])
+  updatedBy User?     @relation("MovementUpdatedBy", fields: [updatedByUserId], references: [id])
+  shift     Shift?    @relation(fields: [shiftId], references: [id])
+  transfer  Transfer? @relation(fields: [transferId], references: [id])
+
+  @@index([date])
+  @@index([type])
+  @@index([accountId])
+  @@index([category])
+  @@index([createdByUserId])
+  @@index([status])
+}
+
+model SaleSummary {
+  id              String   @id @default(cuid())
+  date            DateTime
+  totalSales      Decimal
+  cashSales       Decimal  @default(0)
+  yapeSales       Decimal  @default(0)
+  otherSales      Decimal  @default(0)
+  creditSales     Decimal  @default(0)
+  notes           String?
+  createdByUserId String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  createdBy User @relation(fields: [createdByUserId], references: [id])
+
+  @@index([date])
+}
+
+model Transfer {
+  id              String   @id @default(cuid())
+  date            DateTime
+  fromAccountId   String
+  toAccountId     String
+  amount          Decimal
+  reason          String?
+  createdByUserId String
+  createdAt       DateTime @default(now())
+
+  fromAccount Account    @relation("TransferFromAccount", fields: [fromAccountId], references: [id])
+  toAccount   Account    @relation("TransferToAccount", fields: [toAccountId], references: [id])
+  createdBy   User       @relation(fields: [createdByUserId], references: [id])
+  movements   Movement[]
+
+  @@index([date])
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  userId       String
+  action       String
+  entity       String
+  entityId     String?
+  previousData String?
+  newData      String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entity])
+  @@index([createdAt])
+}
+
+model Config {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+}

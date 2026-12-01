@@ -85,18 +85,22 @@ async function cloudData(range: Range) {
   const otherSales = periodSales.reduce((a: number, s: any) => a + num(s.other_sales ?? s.otherSales), 0)
   const prevSalesTotal = prevSales.reduce((a: number, s: any) => a + num(s.total_sales ?? s.totalSales), 0)
 
-  // period movements (gastos/retiros/ingresos)
+  // period movements (gastos/retiros/ingresos/transferencias)
   const periodMovs = movements.filter((m: any) => m.status === "VALID" && inRange(m.date, start, end))
   const gastos = periodMovs.filter((m: any) => m.type === "EXPENSE").reduce((a: number, m: any) => a + num(m.amount), 0)
   const retiros = periodMovs.filter((m: any) => m.type === "WITHDRAWAL").reduce((a: number, m: any) => a + num(m.amount), 0)
   const ingresos = periodMovs.filter((m: any) => m.type === "INCOME").reduce((a: number, m: any) => a + num(m.amount), 0)
+  const transfers = periodMovs.filter((m: any) => m.type === "TRANSFER_IN").reduce((a: number, m: any) => a + num(m.amount), 0)
+  const yapeToCash = periodMovs.filter((m: any) => m.type === "TRANSFER_IN" && m.method === "CASH").reduce((a: number, m: any) => a + num(m.amount), 0)
+  const cashToYape = periodMovs.filter((m: any) => m.type === "TRANSFER_IN" && m.method === "YAPE").reduce((a: number, m: any) => a + num(m.amount), 0)
   const neto = salesTotal + ingresos - gastos - retiros
 
   // daily buckets
-  const dayMap = new Map<string, { total: number; cash: number; yape: number; credit: number; gastos: number; retiros: number }>()
+  const dayMap = new Map<string, { total: number; cash: number; yape: number; credit: number; gastos: number; retiros: number; ingresos: number; transfers: number; yapeToCash: number; cashToYape: number }>()
+  const emptyBucket = () => ({ total: 0, cash: 0, yape: 0, credit: 0, gastos: 0, retiros: 0, ingresos: 0, transfers: 0, yapeToCash: 0, cashToYape: 0 })
   for (const s of periodSales) {
     const key = dayKey(new Date(s.date))
-    const b = dayMap.get(key) || { total: 0, cash: 0, yape: 0, credit: 0, gastos: 0, retiros: 0 }
+    const b = dayMap.get(key) || emptyBucket()
     b.total += num(s.total_sales ?? s.totalSales)
     b.cash += num(s.cash_sales ?? s.cashSales)
     b.yape += num(s.yape_sales ?? s.yapeSales)
@@ -105,9 +109,15 @@ async function cloudData(range: Range) {
   }
   for (const m of periodMovs) {
     const key = dayKey(new Date(m.date))
-    const b = dayMap.get(key) || { total: 0, cash: 0, yape: 0, credit: 0, gastos: 0, retiros: 0 }
+    const b = dayMap.get(key) || emptyBucket()
     if (m.type === "EXPENSE") b.gastos += num(m.amount)
     if (m.type === "WITHDRAWAL") b.retiros += num(m.amount)
+    if (m.type === "INCOME") b.ingresos += num(m.amount)
+    if (m.type === "TRANSFER_IN") {
+      b.transfers += num(m.amount)
+      if (m.method === "CASH") b.yapeToCash += num(m.amount)
+      if (m.method === "YAPE") b.cashToYape += num(m.amount)
+    }
     dayMap.set(key, b)
   }
 
@@ -122,7 +132,11 @@ async function cloudData(range: Range) {
       credit: b.credit,
       gastos: b.gastos,
       retiros: b.retiros,
-      neto: b.total + 0 - b.gastos - b.retiros,
+      ingresos: b.ingresos,
+      transfers: b.transfers,
+      yapeToCash: b.yapeToCash,
+      cashToYape: b.cashToYape,
+      neto: b.total + b.ingresos - b.gastos - b.retiros,
     }))
 
   const daysCount = daily.length || (range === "today" ? 1 : 0)
@@ -133,17 +147,54 @@ async function cloudData(range: Range) {
   }
   if (!bestDay && range === "today") bestDay = { date: dayKey(new Date()), amount: salesTotal }
 
-  const margen = salesTotal > 0 ? ((neto / salesTotal) * 100) : 0
+  const totalIn = salesTotal + ingresos
+  const margen = totalIn > 0 ? Math.min(100, (neto / totalIn) * 100) : 0
   const changePct = prevSalesTotal > 0 ? ((salesTotal - prevSalesTotal) / prevSalesTotal) * 100 : (salesTotal > 0 ? null : null)
+
+  const bToday = rangeBounds("today")
+  const bMonth = rangeBounds("month")
+  const bYear = rangeBounds("year")
+  const todaySales = sales.filter((s: any) => inRange(s.date, bToday.start, bToday.end)).reduce((a: number, s: any) => a + num(s.total_sales ?? s.totalSales), 0)
+  const monthSales = sales.filter((s: any) => inRange(s.date, bMonth.start, bMonth.end)).reduce((a: number, s: any) => a + num(s.total_sales ?? s.totalSales), 0)
+  const yearSales = sales.filter((s: any) => inRange(s.date, bYear.start, bYear.end)).reduce((a: number, s: any) => a + num(s.total_sales ?? s.totalSales), 0)
+
+  const yearMap = new Map<string, ReturnType<typeof emptyBucket>>()
+  for (const s of sales.filter((x: any) => inRange(x.date, bYear.start, bYear.end))) {
+    const key = dayKey(new Date(s.date))
+    const b = yearMap.get(key) || emptyBucket()
+    b.total += num(s.total_sales ?? s.totalSales)
+    b.cash += num(s.cash_sales ?? s.cashSales)
+    b.yape += num(s.yape_sales ?? s.yapeSales)
+    b.credit += num(s.credit_sales ?? s.creditSales)
+    yearMap.set(key, b)
+  }
+  for (const m of movements.filter((x: any) => x.status === "VALID" && inRange(x.date, bYear.start, bYear.end))) {
+    const key = dayKey(new Date(m.date))
+    const b = yearMap.get(key) || emptyBucket()
+    if (m.type === "EXPENSE") b.gastos += num(m.amount)
+    if (m.type === "WITHDRAWAL") b.retiros += num(m.amount)
+    if (m.type === "INCOME") b.ingresos += num(m.amount)
+    if (m.type === "TRANSFER_IN") b.transfers += num(m.amount)
+    yearMap.set(key, b)
+  }
+  const yearDaily = Array.from(yearMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, b]) => ({
+      date: key, label: fmtDate(key, "dd MMM"),
+      total: b.total, cash: b.cash, yape: b.yape, credit: b.credit,
+      gastos: b.gastos, retiros: b.retiros, ingresos: b.ingresos, transfers: b.transfers,
+      neto: b.total + b.ingresos - b.gastos - b.retiros,
+    }))
 
   return {
     range,
     source: "cloud" as const,
     user: null, // filled by caller
     cash: num(cash), yape: num(yape), receivable: 0, total: num(cash) + num(yape),
+    overview: { todaySales, monthSales, yearSales, yearDaily },
     period: {
       salesTotal, cashSales, yapeSales, creditSales, otherSales,
-      gastos, retiros, ingresos, neto, margen, avgDaily,
+      gastos, retiros, ingresos, transfers, yapeToCash, cashToYape, neto, margen, avgDaily,
       bestDay, daysCount, prevSalesTotal, changePct,
     },
     daily,
@@ -201,13 +252,17 @@ async function localData(range: Range) {
   const gastos = periodMovs.filter((m) => m.type === "EXPENSE").reduce((a, m) => a + Number(m.amount), 0)
   const retiros = periodMovs.filter((m) => m.type === "WITHDRAWAL").reduce((a, m) => a + Number(m.amount), 0)
   const ingresos = periodMovs.filter((m) => m.type === "INCOME").reduce((a, m) => a + Number(m.amount), 0)
+  const transfers = periodMovs.filter((m) => m.type === "TRANSFER_IN").reduce((a, m) => a + Number(m.amount), 0)
+  const yapeToCash = periodMovs.filter((m) => m.type === "TRANSFER_IN" && m.method === "CASH").reduce((a, m) => a + Number(m.amount), 0)
+  const cashToYape = periodMovs.filter((m) => m.type === "TRANSFER_IN" && m.method === "YAPE").reduce((a, m) => a + Number(m.amount), 0)
   const neto = salesTotal + ingresos - gastos - retiros
 
   // daily buckets
-  const dayMap = new Map<string, { total: number; cash: number; yape: number; credit: number; gastos: number; retiros: number }>()
+  const dayMap = new Map<string, { total: number; cash: number; yape: number; credit: number; gastos: number; retiros: number; ingresos: number; transfers: number; yapeToCash: number; cashToYape: number }>()
+  const emptyBucket = () => ({ total: 0, cash: 0, yape: 0, credit: 0, gastos: 0, retiros: 0, ingresos: 0, transfers: 0, yapeToCash: 0, cashToYape: 0 })
   for (const s of periodSales) {
     const key = dayKey(s.date)
-    const b = dayMap.get(key) || { total: 0, cash: 0, yape: 0, credit: 0, gastos: 0, retiros: 0 }
+    const b = dayMap.get(key) || emptyBucket()
     b.total += Number(s.totalSales)
     b.cash += Number(s.cashSales)
     b.yape += Number(s.yapeSales)
@@ -216,9 +271,15 @@ async function localData(range: Range) {
   }
   for (const m of periodMovs) {
     const key = dayKey(m.date)
-    const b = dayMap.get(key) || { total: 0, cash: 0, yape: 0, credit: 0, gastos: 0, retiros: 0 }
+    const b = dayMap.get(key) || emptyBucket()
     if (m.type === "EXPENSE") b.gastos += Number(m.amount)
     if (m.type === "WITHDRAWAL") b.retiros += Number(m.amount)
+    if (m.type === "INCOME") b.ingresos += Number(m.amount)
+    if (m.type === "TRANSFER_IN") {
+      b.transfers += Number(m.amount)
+      if (m.method === "CASH") b.yapeToCash += Number(m.amount)
+      if (m.method === "YAPE") b.cashToYape += Number(m.amount)
+    }
     dayMap.set(key, b)
   }
 
@@ -233,7 +294,11 @@ async function localData(range: Range) {
       credit: b.credit,
       gastos: b.gastos,
       retiros: b.retiros,
-      neto: b.total - b.gastos - b.retiros,
+      ingresos: b.ingresos,
+      transfers: b.transfers,
+      yapeToCash: b.yapeToCash,
+      cashToYape: b.cashToYape,
+      neto: b.total + b.ingresos - b.gastos - b.retiros,
     }))
 
   const daysCount = daily.length || (range === "today" ? 1 : 0)
@@ -244,8 +309,44 @@ async function localData(range: Range) {
   }
   if (!bestDay && range === "today") bestDay = { date: dayKey(now), amount: salesTotal }
 
-  const margen = salesTotal > 0 ? ((neto / salesTotal) * 100) : 0
+  const totalIn = salesTotal + ingresos
+  const margen = totalIn > 0 ? Math.min(100, (neto / totalIn) * 100) : 0
   const changePct = prevSalesTotal > 0 ? ((salesTotal - prevSalesTotal) / prevSalesTotal) * 100 : null
+
+  const bToday = rangeBounds("today")
+  const bMonth = rangeBounds("month")
+  const bYear = rangeBounds("year")
+  const todaySales = allSales.filter((s) => inRange(s.date.toISOString(), bToday.start, bToday.end)).reduce((a, s) => a + Number(s.totalSales), 0)
+  const monthSales = allSales.filter((s) => inRange(s.date.toISOString(), bMonth.start, bMonth.end)).reduce((a, s) => a + Number(s.totalSales), 0)
+  const yearSales = allSales.filter((s) => inRange(s.date.toISOString(), bYear.start, bYear.end)).reduce((a, s) => a + Number(s.totalSales), 0)
+
+  const yearMap = new Map<string, ReturnType<typeof emptyBucket>>()
+  for (const s of allSales.filter((x) => inRange(x.date.toISOString(), bYear.start, bYear.end))) {
+    const key = dayKey(s.date)
+    const b = yearMap.get(key) || emptyBucket()
+    b.total += Number(s.totalSales)
+    b.cash += Number(s.cashSales)
+    b.yape += Number(s.yapeSales)
+    b.credit += Number(s.creditSales)
+    yearMap.set(key, b)
+  }
+  for (const m of allMovements.filter((x) => inRange(x.date.toISOString(), bYear.start, bYear.end))) {
+    const key = dayKey(m.date)
+    const b = yearMap.get(key) || emptyBucket()
+    if (m.type === "EXPENSE") b.gastos += Number(m.amount)
+    if (m.type === "WITHDRAWAL") b.retiros += Number(m.amount)
+    if (m.type === "INCOME") b.ingresos += Number(m.amount)
+    if (m.type === "TRANSFER_IN") b.transfers += Number(m.amount)
+    yearMap.set(key, b)
+  }
+  const yearDaily = Array.from(yearMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([key, b]) => ({
+      date: key, label: fmtDate(key, "dd MMM"),
+      total: b.total, cash: b.cash, yape: b.yape, credit: b.credit,
+      gastos: b.gastos, retiros: b.retiros, ingresos: b.ingresos, transfers: b.transfers,
+      neto: b.total + b.ingresos - b.gastos - b.retiros,
+    }))
 
   const allShifts = await db.shift.findMany({ orderBy: { date: "desc" }, take: 10 })
 
@@ -254,9 +355,10 @@ async function localData(range: Range) {
     source: "local" as const,
     cash: balances.cash, yape: balances.yape, receivable: expected?.expectedReceivable ?? 0,
     total: balances.cash + balances.yape,
+    overview: { todaySales, monthSales, yearSales, yearDaily },
     period: {
       salesTotal, cashSales, yapeSales, creditSales, otherSales,
-      gastos, retiros, ingresos, neto, margen, avgDaily,
+      gastos, retiros, ingresos, transfers, yapeToCash, cashToYape, neto, margen, avgDaily,
       bestDay, daysCount, prevSalesTotal, changePct,
     },
     daily,

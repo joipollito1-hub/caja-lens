@@ -81,9 +81,11 @@ export default async function EstadisticasPage({ searchParams }: { searchParams:
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat title="Ingresos" value={money(income)} />
-        <Stat title="Gastos operativos" value={money(expense)} />
+        <Stat title="Gastos de tienda" value={money(expense)} />
         <Stat title="Retiros personales" value={money(withdrawals)} />
-        <Stat title="Flujo neto" value={money(flow)} highlight />
+        <Stat title="Total salido" value={money(expense + withdrawals)} />
+        <Stat title="Flujo neto negocio" value={money(flow)} highlight />
+        <Stat title="Flujo real (tras retiros)" value={money(flow - withdrawals)} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">

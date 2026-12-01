@@ -1,10 +1,14 @@
 {
   "name": "caja-lens",
-  "version": "1.0.0",
+  "version": "1.0.4",
   "private": true,
   "description": "Caja Lens - Central financiera diaria para tiendas (efectivo y Yape)",
   "main": "electron/main.js",
   "author": "Caja Lens",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joipollito1-hub/caja-lens.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/copy-standalone.js",
@@ -15,7 +19,7 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "electron:dev": "concurrently \"npm run dev\" \"wait-on http://localhost:3000 && electron .\"",
-    "electron:build": "npm run build && electron-builder --win portable nsis",
+    "electron:build": "npm run build && electron-builder --win nsis",
     "electron:pack": "npm run build && electron-builder --dir"
   },
   "dependencies": {
@@ -35,6 +39,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^3.6.0",
     "date-fns-tz": "^3.2.0",
+    "electron-updater": "^6.8.11",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^0.454.0",
     "next": "14.2.16",
@@ -122,17 +127,18 @@
           "arch": [
             "x64"
           ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
         }
       ],
       "artifactName": "Caja-Lens-${version}-${arch}.${ext}",
       "icon": "public/icon.ico"
     },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "joipollito1-hub",
+        "repo": "caja-lens"
+      }
+    ],
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,

@@ -10,11 +10,12 @@ import { UserAvatar } from "@/components/user-avatar"
 import { ProfileDialog } from "@/components/profile-dialog"
 import {
   LayoutDashboard, List, ClipboardList, Minimize2, Maximize2,
-  BarChart3, History, Settings, LogOut, Banknote, ArrowRightLeft, Lock, CalendarDays, Wrench,
+  BarChart3, History, Settings, LogOut, Banknote, ArrowRightLeft, Lock, CalendarDays, Wrench, Wallet,
 } from "lucide-react"
 
 const navItems = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Mi Billetera", href: "/dashboard/billetera", icon: Wallet, adminOnly: true },
   { name: "Registro diario", href: "/dashboard/registro", icon: ClipboardList },
   { name: "Movimientos", href: "/dashboard/movimientos", icon: List },
   { name: "Correcciones", href: "/dashboard/correcciones", icon: Wrench, adminOnly: true },
