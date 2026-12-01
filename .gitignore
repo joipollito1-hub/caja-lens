@@ -5,6 +5,7 @@ dist
 dist-electron/
 .env
 .env.*
+!.env.example
 .env.local
 .env*.local
 *.db
