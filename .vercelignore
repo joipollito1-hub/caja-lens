@@ -1,0 +1,8 @@
+node_modules
+.next
+dist-electron
+.git
+prisma/*.db
+prisma/*.db-journal
+.env
+.env.*
