@@ -124,35 +124,43 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
         <div className="xl:col-span-8 space-y-5">
           {/* Mis Cuentas + Tarjetas Visuales + Gráfica sutil de fondo */}
           <Card className="relative overflow-hidden p-6">
-            {/* Gráfica estadística sutil de fondo */}
-            <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-30">
+            {/* Gráfica estadística curva suave de fondo */}
+            <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-25">
               <defs>
                 <linearGradient id="dashBgArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#0A84FF" stopOpacity="0.28" />
+                  <stop offset="0%" stopColor="#0A84FF" stopOpacity="0.35" />
                   <stop offset="100%" stopColor="#0A84FF" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="dashBgArea2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#30D158" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="#30D158" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {(() => {
-                const vals = weekData.map((d) => Math.max(0, d.income - d.expense))
-                const maxV = Math.max(10, ...vals.map((v) => Math.abs(v)))
-                const pts = vals.map((v, i) => {
-                  const x = vals.length > 1 ? (i / (vals.length - 1)) * 600 : 300
-                  const y = 145 - (Math.max(0, v) / maxV) * 95
-                  return `${x.toFixed(1)},${y.toFixed(1)}`
-                })
-                const lineD = pts.length ? `M ${pts.join(" L ")}` : "M 0,120 L 600,120"
-                const areaD = `${lineD} L 600,180 L 0,180 Z`
+                const vals = weekData.map((d) => Math.max(0, d.income))
+                const expVals = weekData.map((d) => Math.max(0, d.expense))
+                const maxV = Math.max(10, ...vals, ...expVals)
+                const toSmoothPath = (arr: number[]) => {
+                  const pts = arr.map((v, i) => ({
+                    x: arr.length > 1 ? (i / (arr.length - 1)) * 600 : 300,
+                    y: 150 - (v / maxV) * 95,
+                  }))
+                  if (!pts.length) return "M 0,130 L 600,130"
+                  return pts.reduce((acc, p, i, a) => {
+                    if (i === 0) return `M ${p.x.toFixed(1)},${p.y.toFixed(1)}`
+                    const prev = a[i - 1]
+                    const cx = ((prev.x + p.x) / 2).toFixed(1)
+                    return `${acc} C ${cx},${prev.y.toFixed(1)} ${cx},${p.y.toFixed(1)} ${p.x.toFixed(1)},${p.y.toFixed(1)}`
+                  }, "")
+                }
+                const line1 = toSmoothPath(vals)
+                const line2 = toSmoothPath(expVals)
                 return (
                   <>
-                    {vals.map((v, i) => {
-                      const x = vals.length > 1 ? 25 + (i / (vals.length - 1)) * 550 : 300
-                      const h = 18 + (Math.max(0, v) / maxV) * 85
-                      return (
-                        <rect key={i} x={x - 3} y={165 - h} width="6" height={h} rx="3" fill={i % 2 === 0 ? "#30D158" : "#0A84FF"} opacity="0.24" />
-                      )
-                    })}
-                    <path d={areaD} fill="url(#dashBgArea)" />
-                    <path d={lineD} fill="none" stroke="#0A84FF" strokeWidth="2" strokeOpacity="0.55" />
+                    <path d={`${line1} L 600,180 L 0,180 Z`} fill="url(#dashBgArea)" />
+                    <path d={line1} fill="none" stroke="#0A84FF" strokeWidth="2.5" strokeOpacity="0.65" />
+                    <path d={`${line2} L 600,180 L 0,180 Z`} fill="url(#dashBgArea2)" />
+                    <path d={line2} fill="none" stroke="#30D158" strokeWidth="2" strokeOpacity="0.45" />
                   </>
                 )
               })()}

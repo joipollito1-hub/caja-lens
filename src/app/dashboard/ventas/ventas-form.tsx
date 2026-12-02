@@ -19,10 +19,10 @@ type Props = { openingCash: number; openingYape: number; openingReceivable: numb
 
 export default function VentasForm({ openingCash, openingYape, openingReceivable, currentCash, currentYape, currentReceivable, defaultPosTotal, defaultCashNow, defaultYapeNow, defaultRecNow, savedAt }: Props) {
   const [state, action] = useFormState(createSaleSummary, null)
-  const [posTotal, setPosTotal] = useState<number | "">(defaultPosTotal ?? "")
-  const [cashNow, setCashNow] = useState<number | "">(defaultCashNow ?? "")
-  const [yapeNow, setYapeNow] = useState<number | "">(defaultYapeNow ?? "")
-  const [recNow, setRecNow] = useState<number | "">(defaultRecNow ?? "")
+  const [posTotal, setPosTotal] = useState<number | "">("")
+  const [cashNow, setCashNow] = useState<number | "">("")
+  const [yapeNow, setYapeNow] = useState<number | "">("")
+  const [recNow, setRecNow] = useState<number | "">("")
 
   const cashNowN = cashNow === "" ? currentCash : Number(cashNow)
   const yapeNowN = yapeNow === "" ? currentYape : Number(yapeNow)
