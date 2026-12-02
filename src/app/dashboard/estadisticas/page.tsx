@@ -195,4 +195,3 @@ function Stat({ title, value, note, icon, iconBg, highlight }: { title: string; 
     </Card>
   )
 }
-}
