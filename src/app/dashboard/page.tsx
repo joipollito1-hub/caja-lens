@@ -3,7 +3,7 @@ import { getAccountBalances, calcNetFlow, getShiftByDate, getCurrentOpenShift, g
 import { money, fmtDate, fmtDateTime, startOfDayTz, endOfDayTz } from "@/lib/format"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { FlowChart, Donut } from "@/components/dashboard/dashboard-charts"
-import { AlertTriangle } from "lucide-react"
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CreditCard, Lock, Plus, Wallet, Banknote } from "lucide-react"
 import Link from "next/link"
 
 export const dynamic = "force-dynamic"
@@ -24,10 +24,11 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
   const yearStart = startOfDayTz(new Date(`${yearStr}-01-01T12:00:00`))
   const queryStart = prevMonthStart < yearStart ? prevMonthStart : yearStart
 
-  const [accounts, todayMovements, rangeMovements, todayShift, openShift, latestShift, weekMovements, lastClosedShift] = await Promise.all([
+  const [accounts, todayMovements, rangeMovements, recentMovements, todayShift, openShift, latestShift, weekMovements, lastClosedShift] = await Promise.all([
     getAccountBalances(),
     db.movement.findMany({ where: { date: { gte: start, lte: end }, status: "VALID" }, include: { account: true } }),
     db.movement.findMany({ where: { date: { gte: queryStart, lte: end }, status: "VALID" }, include: { account: true } }),
+    db.movement.findMany({ where: { status: "VALID", type: { not: "OPENING" } }, orderBy: { createdAt: "desc" }, take: 6, include: { account: true } }),
     getShiftByDate(now),
     getCurrentOpenShift(),
     getLatestShift(),
@@ -117,143 +118,246 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
         </div>
       )}
 
-      <div className="grid gap-px bg-white/[0.06] rounded-xl overflow-hidden border border-white/[0.06] sm:grid-cols-2 xl:grid-cols-5">
-        <Metric label="Disponible real" value={money(accounts.total)} note="Efectivo + Yape" accent="#FF00B8" />
-        <Metric label="Efectivo" value={money(accounts.cash)} note="Caja" />
-        <Metric label="Yape" value={money(accounts.yape)} note="Billetera" />
-        <Metric label="Por cobrar" value={money(receivable)} note="Fiado pendiente" accent="#F59E0B" />
-        <Metric label="Total ref. POS" value={money(totalReferencia)} note="Disponible + por cobrar" />
-        <Metric label={periodSalesLabel} value={money(flow.income)} note={`Efec. ${money(cashIncome)} · Yape ${money(yapeIncome)}`} accent="#10B981" />
-        <Metric label="Gastos de tienda" value={money(flow.expense)} note={`Solo negocio · ${periodLabel}`} />
-        <Metric label="Retiros personales" value={money(flow.withdrawals)} note={`Uso personal · ${periodLabel}`} />
-        <Metric label="Flujo neto" value={money(flow.net)} note="Ingresos - gastos" accent={flow.net >= 0 ? "#10B981" : "#FF00B8"} />
-        <Metric label="Dif. último cierre" value={money(lastDiff)} note={lastClosedShift ? fmtDate(lastClosedShift.date, "dd/MM/yyyy") : "Sin cierres"} accent={lastDiff === 0 ? "#10B981" : "#FF00B8"} />
-      </div>
-
-      <Card className="bg-[#0B0B0B]">
-        <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2">
-          <div>
-            <CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Gastos de la Tienda · Hoy / Este mes / Este año</CardTitle>
-            <p className="text-[11px] text-[#737373] mt-0.5">Gastos operativos del negocio (luz, internet, compras) separados de tus retiros personales</p>
-          </div>
-          <div className="flex items-center gap-3 text-[11px]">
-            <Link href="/dashboard/billetera" className="font-medium text-[#0A84FF] hover:underline whitespace-nowrap">
-              Mi Billetera →
-            </Link>
-            <Link href="/dashboard/estadisticas" className="font-medium text-[#A1A1AA] hover:text-white whitespace-nowrap">
-              Estadísticas →
-            </Link>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <div className="grid gap-3 md:grid-cols-3">
-            {[
-              { title: "Hoy", sub: fmtDate(start, "dd/MM/yyyy"), f: dayFlow, active: period === "day", extra: dayFlow.income > 0 && (dayFlow.expense + dayFlow.withdrawals) > dayFlow.income ? "Salidas superan ventas hoy" : null },
-              { title: "Este mes", sub: fmtDate(start, "MM/yyyy"), f: monthFlow, active: period === "month", extra: `${monthExpenseRatio}% de ventas${monthExpenseDelta !== null ? ` · ${monthExpenseDelta > 0 ? `+${monthExpenseDelta}%` : `${monthExpenseDelta}%`} vs. mes ant.` : ""}` },
-              { title: "Este año", sub: yearStr, f: yearFlow, active: period === "year", extra: yearFlow.income > 0 ? `${Math.round((yearFlow.expense / yearFlow.income) * 100)}% de ventas del año` : null },
-            ].map((item) => {
-              const totalSalido = item.f.expense + item.f.withdrawals
-              return (
-                <div
-                  key={item.title}
-                  className={`rounded-2xl border p-4 transition-colors ${
-                    item.active ? "border-[#0A84FF]/40 bg-[#0A84FF]/[0.06]" : "border-white/[0.07] bg-white/[0.02]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-medium text-[#E5E5E5]">{item.title}</span>
-                    <span className="text-[11px] text-[#737373] tabular-nums">{item.sub}</span>
-                  </div>
-                  <div className="mt-2 flex items-baseline justify-between gap-2">
-                    <div>
-                      <span className="text-[10px] uppercase tracking-wider text-[#737373] block">Gasto de tienda</span>
-                      <span className="text-2xl font-semibold tracking-tight text-white tabular-nums">{money(item.f.expense)}</span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-[10px] uppercase tracking-wider text-[#737373] block">Total salido</span>
-                      <span className="text-sm font-medium text-[#A3A3A3] tabular-nums">{money(totalSalido)}</span>
-                    </div>
-                  </div>
-                  {item.extra && <p className="mt-1.5 text-[11px] text-[#A3A3A3]">{item.extra}</p>}
-                  <div className="mt-3 pt-2.5 border-t border-white/[0.06] grid grid-cols-2 gap-2 text-[11px]">
-                    <div>
-                      <span className="text-[#737373] block">Retiros personales</span>
-                      <span className="text-[#F59E0B] font-medium tabular-nums">{money(item.f.withdrawals)}</span>
-                    </div>
-                    <div>
-                      <span className="text-[#737373] block">Ganancia negocio</span>
-                      <span className={`font-medium tabular-nums ${item.f.net >= 0 ? "text-[#10B981]" : "text-[#FF00B8]"}`}>{money(item.f.net)}</span>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-          <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-            <span className="text-[#A3A3A3]">
-              Fórmula ({periodLabel}): <strong className="text-white tabular-nums">{money(flow.income)}</strong> ventas − <strong className="text-white tabular-nums">{money(flow.expense)}</strong> tienda = <strong className={flow.net >= 0 ? "text-[#10B981] tabular-nums" : "text-[#FF00B8] tabular-nums"}>{money(flow.net)}</strong> ganancia negocio
-            </span>
-            <span className="text-[#737373] tabular-nums">
-              Tras retiros ({money(flow.withdrawals)}): <strong className="text-[#E5E5E5]">{money(flow.net - flow.withdrawals)}</strong>
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-4 xl:grid-cols-3">
-        <Card className="xl:col-span-2 bg-[#0B0B0B]">
-          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Ingresos vs gastos · 7 días</CardTitle></CardHeader>
-          <CardContent><FlowChart data={weekData} /></CardContent>
-        </Card>
-        <Card className="bg-[#0B0B0B]">
-          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Ventas por método · {periodLabel}</CardTitle></CardHeader>
-          <CardContent>
-            <Donut data={[{ name: "Efectivo", value: cashIncome }, { name: "Yape", value: yapeIncome }].filter((d) => d.value > 0)} />
-            <div className="mt-4 space-y-2 text-[13px]">
-              <div className="flex justify-between"><span className="text-[#737373]">Efectivo</span><span className="text-[#F5F5F5] tabular-nums">{money(cashIncome)}</span></div>
-              <div className="flex justify-between"><span className="text-[#737373]">Yape</span><span className="text-[#F5F5F5] tabular-nums">{money(yapeIncome)}</span></div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="bg-[#0B0B0B]">
-          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Gastos por categoría · {periodLabel}</CardTitle></CardHeader>
-          <CardContent>
-            {expenseByCat.length ? (
-              <>
-                <Donut data={expenseByCat} />
-                <div className="mt-4 space-y-2 text-[13px]">
-                  {expenseByCat.slice(0, 5).map((c) => (
-                    <div key={c.name} className="flex justify-between"><span className="text-[#737373] truncate pr-2">{c.name}</span><span className="text-[#F5F5F5] tabular-nums">{money(c.value)}</span></div>
-                  ))}
-                </div>
-              </>
-            ) : <p className="text-[13px] text-[#737373]">Sin gastos registrados hoy.</p>}
-          </CardContent>
-        </Card>
-
-        <Card className="bg-[#0B0B0B]">
-          <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A3A3A3]">Estado de caja</CardTitle></CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[13px] text-[#737373]">Salud</span>
-                <span className={`text-[13px] font-medium tabular-nums ${health >= 80 ? "text-emerald-400" : health >= 50 ? "text-amber-400" : "text-[#FF00B8]"}`}>{health}/100</span>
+      {/* Aura Bank / Apple Wallet Layout */}
+      <div className="grid gap-5 xl:grid-cols-12">
+        {/* Columna principal (8 cols) */}
+        <div className="xl:col-span-8 space-y-5">
+          {/* Mis Cuentas + Tarjetas Visuales */}
+          <Card className="p-6">
+            <div className="flex items-center justify-between mb-5">
+              <div>
+                <h2 className="text-[15px] font-semibold text-white tracking-tight">Mis Cuentas</h2>
+                <p className="text-xs text-[#71717A]">Dinero disponible en tiempo real</p>
               </div>
-              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${health}%`, backgroundColor: health >= 80 ? "#10B981" : health >= 50 ? "#F59E0B" : "#FF00B8" }} /></div>
+              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-medium border ${
+                shift?.status === "OPEN" ? "border-[#30D158]/30 bg-[#30D158]/10 text-[#30D158]" : "border-white/10 bg-white/[0.04] text-[#A1A1AA]"
+              }`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${shift?.status === "OPEN" ? "bg-[#30D158]" : "bg-[#71717A]"}`} />
+                Caja {shift?.status === "OPEN" ? "abierta" : shift?.status === "CLOSED" ? "cerrada" : "sin abrir"}
+              </span>
             </div>
-            <div className="space-y-2.5 text-[13px]">
-              <PulseRow label="Estado" value={shift?.status === "OPEN" ? "Abierta" : shift?.status === "CLOSED" ? "Cerrada" : "Sin abrir"} accent={shift?.status === "OPEN" ? "#FF00B8" : undefined} />
-              <PulseRow label="Apertura" value={shift ? fmtDateTime(shift.openedAt) : "—"} />
-              <PulseRow label="Cierre" value={shift?.closedAt ? fmtDateTime(shift.closedAt) : "—"} />
-              <PulseRow label="Esperado efectivo" value={shift ? money(Number(shift.expectedCashBalance)) : "—"} />
-              <PulseRow label="Esperado Yape" value={shift ? money(Number(shift.expectedYapeBalance)) : "—"} />
-              <PulseRow label="Movimientos hoy" value={String(todayMovements.length)} />
+
+            <div className="grid gap-5 lg:grid-cols-12 items-center">
+              <div className="lg:col-span-5 space-y-4">
+                <div>
+                  <span className="text-xs text-[#A1A1AA]">Balance Total</span>
+                  <div className="mt-1 text-4xl font-semibold tracking-tight text-white tabular-nums">{money(accounts.total)}</div>
+                  <div className="mt-1.5 flex items-center gap-2 text-xs">
+                    <span className="text-[#30D158] font-medium tabular-nums">+{money(flow.income)}</span>
+                    <span className="text-[#71717A]">ventas {periodLabel}</span>
+                  </div>
+                </div>
+
+                <div className="pt-3 border-t border-white/[0.07] space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-[#71717A]">Por cobrar (fiado)</span>
+                    <span className="text-[#FF9F0A] font-medium tabular-nums">{money(receivable)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#71717A]">Total ref. POS</span>
+                    <span className="text-[#E4E4E7] font-medium tabular-nums">{money(totalReferencia)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-[#71717A]">Flujo neto ({periodLabel})</span>
+                    <span className={`font-medium tabular-nums ${flow.net >= 0 ? "text-[#30D158]" : "text-[#FF453A]"}`}>{money(flow.net)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tarjetas estilo Wallet */}
+              <div className="lg:col-span-7 grid gap-3 sm:grid-cols-2">
+                <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-4 shadow-xl">
+                  <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
+                    <span className="font-medium text-white/90">CAJA LENS</span>
+                    <Banknote className="h-4 w-4 text-[#30D158]" />
+                  </div>
+                  <div className="mt-5">
+                    <span className="text-[11px] text-[#A1A1AA] block">Efectivo físico</span>
+                    <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">{money(accounts.cash)}</span>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-[10px] text-[#71717A] tracking-widest">
+                    <span>•••• •••• CASH</span>
+                    <span className="text-[#30D158] font-medium">ACTIVO</span>
+                  </div>
+                </div>
+
+                <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#0A84FF]/25 via-[#151824] to-[#0B0C10] p-4 shadow-xl">
+                  <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
+                    <span className="font-medium text-white/90">YAPE DIGITAL</span>
+                    <CreditCard className="h-4 w-4 text-[#0A84FF]" />
+                  </div>
+                  <div className="mt-5">
+                    <span className="text-[11px] text-[#A1A1AA] block">Billetera Yape</span>
+                    <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">{money(accounts.yape)}</span>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-[10px] text-[#71717A] tracking-widest">
+                    <span>•••• •••• YAPE</span>
+                    <span className="text-[#0A84FF] font-medium">ONLINE</span>
+                  </div>
+                </div>
+              </div>
             </div>
-          </CardContent>
-        </Card>
+
+            {/* Quick Actions estilo Aura Bank */}
+            <div className="mt-6 pt-5 border-t border-white/[0.07] grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <Link href="/dashboard/registro" className="flex items-center justify-center gap-2 rounded-xl bg-[#0A84FF] hover:bg-[#0077ED] text-white text-xs font-medium py-2.5 px-3 transition-colors shadow-sm">
+                <Plus className="h-3.5 w-3.5" /> Registrar
+              </Link>
+              <Link href="/dashboard/billetera" className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-medium py-2.5 px-3 transition-colors">
+                <Wallet className="h-3.5 w-3.5 text-[#0A84FF]" /> Mi Billetera
+              </Link>
+              <Link href="/dashboard/ventas" className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-medium py-2.5 px-3 transition-colors">
+                <Banknote className="h-3.5 w-3.5 text-[#30D158]" /> Ventas hoy
+              </Link>
+              <Link href="/dashboard/cierre" className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs font-medium py-2.5 px-3 transition-colors">
+                <Lock className="h-3.5 w-3.5 text-[#FF9F0A]" /> Cerrar caja
+              </Link>
+            </div>
+          </Card>
+
+          {/* Gastos de la Tienda + Spending Bar */}
+          <Card>
+            <CardHeader className="pb-3 flex flex-row flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-[14px] font-semibold text-white">Gastos de la Tienda · Hoy / Mes / Año</CardTitle>
+                <p className="text-[11px] text-[#71717A] mt-0.5">Gastos operativos del negocio separados de tus retiros personales</p>
+              </div>
+              <div className="flex items-center gap-3 text-[11px]">
+                <Link href="/dashboard/billetera" className="font-medium text-[#0A84FF] hover:underline whitespace-nowrap">Mi Billetera →</Link>
+                <Link href="/dashboard/estadisticas" className="font-medium text-[#A1A1AA] hover:text-white whitespace-nowrap">Estadísticas →</Link>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Spending Pill Bar estilo Apple Wallet */}
+              {(() => {
+                const tot = Math.max(1, flow.expense + flow.withdrawals)
+                return (
+                  <div className="flex items-center gap-1.5 h-3 w-full rounded-full overflow-hidden bg-white/[0.04] p-0.5">
+                    <div className="h-full rounded-full bg-[#0A84FF]" style={{ width: `${(flow.expense / tot) * 100}%` }} title="Gastos de tienda" />
+                    <div className="h-full rounded-full bg-[#FF9F0A]" style={{ width: `${(flow.withdrawals / tot) * 100}%` }} title="Retiros personales" />
+                  </div>
+                )
+              })()}
+
+              <div className="rounded-2xl border border-white/[0.07] bg-white/[0.02] grid divide-y md:divide-y-0 md:divide-x divide-white/[0.07] md:grid-cols-3 overflow-hidden">
+                {[
+                  { title: "Hoy", sub: fmtDate(start, "dd/MM/yyyy"), f: dayFlow, active: period === "day", extra: dayFlow.income > 0 && (dayFlow.expense + dayFlow.withdrawals) > dayFlow.income ? "Salidas superan ventas hoy" : null },
+                  { title: "Este mes", sub: fmtDate(start, "MM/yyyy"), f: monthFlow, active: period === "month", extra: `${monthExpenseRatio}% de ventas${monthExpenseDelta !== null ? ` · ${monthExpenseDelta > 0 ? `+${monthExpenseDelta}%` : `${monthExpenseDelta}%`} vs. mes ant.` : ""}` },
+                  { title: "Este año", sub: yearStr, f: yearFlow, active: period === "year", extra: yearFlow.income > 0 ? `${Math.round((yearFlow.expense / yearFlow.income) * 100)}% de ventas del año` : null },
+                ].map((item) => {
+                  const totalSalido = item.f.expense + item.f.withdrawals
+                  return (
+                    <div key={item.title} className={`p-4 transition-colors ${item.active ? "bg-[#0A84FF]/[0.07]" : "bg-transparent"}`}>
+                      <div className="flex items-center justify-between">
+                        <span className="text-[12px] font-medium text-[#E5E5E5]">{item.title}</span>
+                        <span className="text-[11px] text-[#737373] tabular-nums">{item.sub}</span>
+                      </div>
+                      <div className="mt-2 flex items-baseline justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider text-[#737373] block">Gasto tienda</span>
+                          <span className="text-xl font-semibold tracking-tight text-white tabular-nums">{money(item.f.expense)}</span>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-[10px] uppercase tracking-wider text-[#737373] block">Total salido</span>
+                          <span className="text-xs font-medium text-[#A3A3A3] tabular-nums">{money(totalSalido)}</span>
+                        </div>
+                      </div>
+                      {item.extra && <p className="mt-1.5 text-[11px] text-[#A3A3A3]">{item.extra}</p>}
+                      <div className="mt-3 pt-2.5 border-t border-white/[0.06] grid grid-cols-2 gap-2 text-[11px]">
+                        <div>
+                          <span className="text-[#737373] block">Retiros</span>
+                          <span className="text-[#FF9F0A] font-medium tabular-nums">{money(item.f.withdrawals)}</span>
+                        </div>
+                        <div>
+                          <span className="text-[#737373] block">Ganancia</span>
+                          <span className={`font-medium tabular-nums ${item.f.net >= 0 ? "text-[#30D158]" : "text-[#FF453A]"}`}>{money(item.f.net)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                <span className="text-[#A3A3A3]">
+                  Fórmula ({periodLabel}): <strong className="text-white tabular-nums">{money(flow.income)}</strong> ventas − <strong className="text-white tabular-nums">{money(flow.expense)}</strong> tienda = <strong className={flow.net >= 0 ? "text-[#30D158] tabular-nums" : "text-[#FF453A] tabular-nums"}>{money(flow.net)}</strong> ganancia
+                </span>
+                <span className="text-[#737373] tabular-nums">
+                  Tras retiros ({money(flow.withdrawals)}): <strong className="text-[#E5E5E5]">{money(flow.net - flow.withdrawals)}</strong>
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A1A1AA]">Ingresos vs gastos · 7 días</CardTitle></CardHeader>
+            <CardContent><FlowChart data={weekData} /></CardContent>
+          </Card>
+        </div>
+
+        {/* Columna derecha (4 cols): Movimientos recientes estilo banco + Estado de caja */}
+        <div className="xl:col-span-4 space-y-5">
+          <Card className="p-5">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-[14px] font-semibold text-white">Movimientos recientes</h3>
+              <Link href="/dashboard/movimientos" className="text-[11px] text-[#0A84FF] hover:underline">Ver todos</Link>
+            </div>
+            <div className="space-y-2.5">
+              {recentMovements.length === 0 ? (
+                <p className="text-xs text-[#71717A] py-4">Sin movimientos recientes.</p>
+              ) : (
+                recentMovements.map((m) => {
+                  const isIn = ["INCOME", "TRANSFER_IN", "ADJUSTMENT", "CREDIT_COLLECTION"].includes(m.type)
+                  return (
+                    <div key={m.id} className="flex items-center justify-between gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 ${isIn ? "bg-[#30D158]/15 text-[#30D158]" : "bg-[#FF453A]/15 text-[#FF453A]"}`}>
+                          {isIn ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-white truncate">{m.description || m.category}</p>
+                          <p className="text-[10px] text-[#71717A]">{fmtDate(m.date, "dd/MM")} · {m.time} · {m.method}</p>
+                        </div>
+                      </div>
+                      <span className={`text-xs font-semibold tabular-nums shrink-0 ${isIn ? "text-[#30D158]" : "text-[#FF453A]"}`}>
+                        {isIn ? "+" : "-"}{money(Number(m.amount))}
+                      </span>
+                    </div>
+                  )
+                })
+              )}
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A1A1AA]">Ventas por método · {periodLabel}</CardTitle></CardHeader>
+            <CardContent>
+              <Donut data={[{ name: "Efectivo", value: cashIncome }, { name: "Yape", value: yapeIncome }].filter((d) => d.value > 0)} />
+              <div className="mt-4 space-y-2 text-[13px]">
+                <div className="flex justify-between"><span className="text-[#71717A]">Efectivo</span><span className="text-white tabular-nums">{money(cashIncome)}</span></div>
+                <div className="flex justify-between"><span className="text-[#71717A]">Yape</span><span className="text-white tabular-nums">{money(yapeIncome)}</span></div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2"><CardTitle className="text-[13px] font-medium text-[#A1A1AA]">Estado de caja</CardTitle></CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[13px] text-[#71717A]">Salud</span>
+                  <span className={`text-[13px] font-medium tabular-nums ${health >= 80 ? "text-[#30D158]" : health >= 50 ? "text-[#FF9F0A]" : "text-[#FF453A]"}`}>{health}/100</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden"><div className="h-full rounded-full" style={{ width: `${health}%`, backgroundColor: health >= 80 ? "#30D158" : health >= 50 ? "#FF9F0A" : "#FF453A" }} /></div>
+              </div>
+              <div className="space-y-2 text-[12px]">
+                <PulseRow label="Apertura" value={shift ? fmtDateTime(shift.openedAt) : "—"} />
+                <PulseRow label="Esperado efectivo" value={shift ? money(Number(shift.expectedCashBalance)) : "—"} />
+                <PulseRow label="Esperado Yape" value={shift ? money(Number(shift.expectedYapeBalance)) : "—"} />
+                <PulseRow label="Movimientos hoy" value={String(todayMovements.length)} />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   )

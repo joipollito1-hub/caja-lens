@@ -280,72 +280,74 @@ export function BilleteraClient({
         </div>
       )}
 
-      {/* 3 Tarjetas principales */}
+      {/* 3 Tarjetas principales estilo Apple Wallet / Aura Bank */}
       <div className="grid gap-4 lg:grid-cols-3">
-        {/* Deuda Principal */}
-        <Card className="bg-[#0B0B0B] border-[#FF00B8]/30">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[13px] font-medium text-[#A3A3A3] flex items-center justify-between">
-              <span className="flex items-center gap-2"><Wallet className="w-4 h-4 text-[#FF00B8]" /> Deuda Principal (Efectivo / Caja)</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="text-3xl font-semibold text-white tabular-nums">{fmtMoney(summary.currentCashDebt)}</div>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3 space-y-1.5 text-[11px]">
-              <div className="flex justify-between text-[#A3A3A3]">
-                <span>Base registrada (hasta activación):</span>
-                <span className="tabular-nums text-white font-medium">{fmtMoney(summary.baseCashDebt)}</span>
-              </div>
-              <div className="flex justify-between text-[#737373] pl-2">
-                <span>• Retiros en la app (histórico):</span>
-                <span className="tabular-nums">{fmtMoney(summary.historicalWithdrawalsTotal)}</span>
-              </div>
-              <div className="flex justify-between text-[#737373] pl-2">
-                <span>• Deuda anterior (antes de la app):</span>
-                <span className="tabular-nums">{fmtMoney(summary.priorDebtBeforeApp)}</span>
-              </div>
-              <div className="border-t border-white/[0.06] pt-1.5 flex justify-between text-[#F59E0B]">
-                <span>+ Nuevos retiros desde activación:</span>
-                <span className="tabular-nums">{fmtMoney(summary.newWithdrawalsTotal + summary.externalCashAdds)}</span>
-              </div>
-              <div className="flex justify-between text-[#10B981]">
-                <span>− Abonos / pagos realizados:</span>
-                <span className="tabular-nums">{fmtMoney(summary.cashDebtPayments)}</span>
-              </div>
+        {/* Deuda Principal - Metal Card */}
+        <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-widest text-[#A1A1AA] flex items-center gap-1.5">
+                <Wallet className="w-3.5 h-3.5 text-[#0A84FF]" /> Deuda Principal · Caja
+              </span>
+              <span className="text-[10px] text-[#71717A] tracking-widest">•••• EFEC</span>
             </div>
-          </CardContent>
-        </Card>
+            <div className="mt-4 text-3xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(summary.currentCashDebt)}</div>
+          </div>
+          <div className="mt-4 rounded-xl bg-black/35 border border-white/[0.06] p-3 space-y-1.5 text-[11px]">
+            <div className="flex justify-between text-[#A3A3A3]">
+              <span>Base registrada (hasta activación):</span>
+              <span className="tabular-nums text-white font-medium">{fmtMoney(summary.baseCashDebt)}</span>
+            </div>
+            <div className="flex justify-between text-[#737373] pl-2">
+              <span>• Retiros en la app (histórico):</span>
+              <span className="tabular-nums">{fmtMoney(summary.historicalWithdrawalsTotal)}</span>
+            </div>
+            <div className="flex justify-between text-[#737373] pl-2">
+              <span>• Deuda anterior (antes de la app):</span>
+              <span className="tabular-nums">{fmtMoney(summary.priorDebtBeforeApp)}</span>
+            </div>
+            <div className="border-t border-white/[0.06] pt-1.5 flex justify-between text-[#FF9F0A]">
+              <span>+ Nuevos retiros desde activación:</span>
+              <span className="tabular-nums">{fmtMoney(summary.newWithdrawalsTotal + summary.externalCashAdds)}</span>
+            </div>
+            <div className="flex justify-between text-[#30D158]">
+              <span>− Abonos / pagos realizados:</span>
+              <span className="tabular-nums">{fmtMoney(summary.cashDebtPayments)}</span>
+            </div>
+          </div>
+        </div>
 
-        {/* Deuda en Crédito (Comparativa separada) */}
-        <Card className="bg-[#0B0B0B] border-amber-500/25">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[13px] font-medium text-[#A3A3A3] flex items-center justify-between">
-              <span className="flex items-center gap-2"><CreditCard className="w-4 h-4 text-amber-400" /> Deuda en Crédito (Comparativa)</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="text-3xl font-semibold text-amber-400 tabular-nums">{fmtMoney(summary.currentCreditDebt)}</div>
-            <p className="text-[11px] text-[#737373]">
+        {/* Deuda en Crédito - Gradient Wallet Card */}
+        <div className="relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-5 shadow-2xl flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-widest text-amber-300/80 flex items-center gap-1.5">
+                <CreditCard className="w-3.5 h-3.5 text-[#FF9F0A]" /> Crédito · Comparativa
+              </span>
+              <span className="text-[10px] text-amber-200/40 tracking-widest">•••• CRED</span>
+            </div>
+            <div className="mt-4 text-3xl font-semibold text-[#FF9F0A] tabular-nums tracking-tight">{fmtMoney(summary.currentCreditDebt)}</div>
+            <p className="mt-2 text-[11px] text-[#A1A1AA]">
               Apartado comparativo independiente. No altera tu deuda principal ni la caja, salvo cuando elijas abonar directo a caja.
             </p>
-            <div className="rounded-lg bg-white/[0.03] border border-white/[0.06] p-3 space-y-1.5 text-[11px]">
-              <div className="flex justify-between text-[#A3A3A3]">
-                <span>Referencia base crédito:</span>
-                <span className="tabular-nums text-white">{fmtMoney(creditBase)}</span>
-              </div>
-              <div className="flex justify-between text-[#A3A3A3]">
-                <span>Total ambas posiciones (ref.):</span>
-                <span className="tabular-nums font-medium text-white">{fmtMoney(summary.combinedTotal)}</span>
-              </div>
+          </div>
+          <div className="mt-4 rounded-xl bg-black/35 border border-white/[0.06] p-3 space-y-1.5 text-[11px]">
+            <div className="flex justify-between text-[#A3A3A3]">
+              <span>Referencia base crédito:</span>
+              <span className="tabular-nums text-white">{fmtMoney(creditBase)}</span>
             </div>
-          </CardContent>
-        </Card>
+            <div className="flex justify-between text-[#A3A3A3]">
+              <span>Total ambas posiciones (ref.):</span>
+              <span className="tabular-nums font-medium text-white">{fmtMoney(summary.combinedTotal)}</span>
+            </div>
+          </div>
+        </div>
 
         {/* Fórmula rápida de ganancia */}
-        <Card className="bg-[#0B0B0B] border-emerald-500/25">
+        <Card className="p-0">
           <CardHeader className="pb-2">
-            <CardTitle className="text-[13px] font-medium text-[#A3A3A3] flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-emerald-400" /> Fórmula Rápida de Ganancia (Mes)
+            <CardTitle className="text-[13px] font-medium text-[#A1A1AA] flex items-center gap-2">
+              <Calculator className="w-4 h-4 text-[#30D158]" /> Fórmula Rápida de Ganancia (Mes)
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2.5 text-[12px]">

@@ -5,16 +5,18 @@ import { db } from "./db"
 export type SyncResult = { ok: boolean; synced: number; error?: string }
 
 async function gatherPayload() {
-  const [accounts, shifts, transfers, movements, sales, users] = await Promise.all([
+  const [accounts, shifts, transfers, movements, sales, users, walletConfig] = await Promise.all([
     db.account.findMany(),
     db.shift.findMany(),
     db.transfer.findMany(),
     db.movement.findMany(),
     db.saleSummary.findMany(),
     db.user.findMany(),
+    db.config.findUnique({ where: { key: "personal_wallet_v1" } }),
   ])
   return {
-    users: users.map((u) => ({ id: u.id, name: u.name, email: u.email, passwordHash: u.passwordHash, role: u.role, active: u.active })),
+    users: users.map((u) => ({ id: u.id, name: u.name, email: u.email, passwordHash: u.passwordHash, role: u.role, active: u.active, avatarUrl: u.avatarUrl || null })),
+    walletConfig: walletConfig?.value || null,
     accounts: accounts.map((a) => ({ id: a.id, name: a.name, type: a.type, balance: Number(a.balance), active: a.active, updatedAt: a.updatedAt.toISOString() })),
     shifts: shifts.map((s) => ({
       id: s.id, date: s.date.toISOString(), status: s.status,

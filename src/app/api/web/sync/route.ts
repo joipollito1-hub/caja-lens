@@ -24,7 +24,9 @@ const syncSchema = z.object({
     passwordHash: z.string().min(1),
     role: z.enum(["ADMIN", "OPERATOR"]).optional(),
     active: z.boolean().optional(),
+    avatarUrl: z.string().nullable().optional(),
   })).optional().default([]),
+  walletConfig: z.string().nullable().optional(),
   accounts: z.array(z.object({
     id: z.string().min(1),
     name: z.string().min(1),
@@ -108,15 +110,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Payload de sincronización inválido" }, { status: 400 })
   }
 
-  const { users, accounts, shifts, transfers, movements, sales } = parsed.data
+  const { users, accounts, shifts, transfers, movements, sales, walletConfig } = parsed.data
 
   let synced = 0
   try {
     for (const u of users) {
       await db.user.upsert({
         where: { id: u.id },
-        update: { name: u.name, email: u.email, passwordHash: u.passwordHash, role: u.role, active: !!u.active },
-        create: { id: u.id, name: u.name, email: u.email, passwordHash: u.passwordHash, role: u.role || "OPERATOR", active: !!u.active },
+        update: { name: u.name, email: u.email, passwordHash: u.passwordHash, role: u.role, active: !!u.active, ...(u.avatarUrl ? { avatarUrl: u.avatarUrl } : {}) },
+        create: { id: u.id, name: u.name, email: u.email, passwordHash: u.passwordHash, role: u.role || "OPERATOR", active: !!u.active, avatarUrl: u.avatarUrl || null },
+      })
+      synced++
+    }
+    if (walletConfig) {
+      await db.config.upsert({
+        where: { key: "personal_wallet_v1" },
+        update: { value: walletConfig },
+        create: { key: "personal_wallet_v1", value: walletConfig },
       })
       synced++
     }

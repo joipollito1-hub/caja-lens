@@ -5,6 +5,7 @@ import { db } from "@/lib/db"
 import { getSupabase } from "@/lib/supabase"
 import { money } from "@/lib/format"
 import { startOfDayTz, endOfDayTz, dayKey, fmtDate } from "@/lib/format"
+import { getOrInitPersonalWallet, computePersonalWalletSummary } from "@/lib/personal-wallet"
 import { toZonedTime } from "date-fns-tz"
 import { addDays, startOfMonth, endOfMonth, startOfYear, endOfYear, subMonths, subYears } from "date-fns"
 
@@ -410,6 +411,28 @@ export async function GET(req: Request) {
   } else {
     data = await localData(range)
   }
+
+  let wallet: any = null
+  if (user.role === "ADMIN") {
+    try {
+      const [walletState, withdrawals, userRow] = await Promise.all([
+        getOrInitPersonalWallet(),
+        db.movement.findMany({ where: { type: "WITHDRAWAL", status: "VALID" }, orderBy: { date: "desc" } }),
+        db.user.findUnique({ where: { id: user.id }, select: { name: true, avatarUrl: true } }),
+      ])
+      const wSum = computePersonalWalletSummary(walletState, withdrawals)
+      wallet = {
+        ownerName: userRow?.name || user.name,
+        avatarUrl: userRow?.avatarUrl || "/images/kakaktito.jpg",
+        currentCashDebt: wSum.currentCashDebt,
+        currentCreditDebt: wSum.currentCreditDebt,
+        historicalWithdrawalsTotal: wSum.historicalWithdrawalsTotal,
+        priorDebtBeforeApp: wSum.priorDebtBeforeApp,
+      }
+    } catch {}
+  }
+
   data.user = { name: user.name, email: user.email, role: user.role }
+  data.wallet = wallet
   return NextResponse.json(data)
 }
