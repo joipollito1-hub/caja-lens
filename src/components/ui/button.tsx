@@ -11,19 +11,19 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-background text-foreground hover:bg-background/80",
+          "bg-[#F5F5F7] text-[#09090B] hover:bg-white rounded-lg shadow-sm font-medium",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "bg-[#FF453A] text-white hover:bg-[#FF453A]/90 rounded-lg",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-white/[0.1] bg-white/[0.03] text-[#F5F5F7] hover:bg-white/[0.08] rounded-lg",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-[#1C1C21] text-[#F5F5F7] hover:bg-[#27272D] rounded-lg",
+        ghost: "hover:bg-white/[0.06] hover:text-white rounded-lg",
+        link: "text-[#0A84FF] underline-offset-4 hover:underline",
         magenta:
-          "bg-[#FF00B8] text-white hover:bg-[#E600A6] transition-colors",
+          "bg-[#0A84FF] text-white hover:bg-[#0077ED] rounded-lg shadow-sm transition-colors",
         magentaOutline:
-          "border border-[#FF00B8] text-[#FF00B8] hover:bg-[#FF00B8] hover:text-white",
+          "border border-[#0A84FF]/60 text-[#0A84FF] hover:bg-[#0A84FF] hover:text-white rounded-lg",
       },
       size: {
         default: "h-10 px-4 py-2",

@@ -30,7 +30,7 @@ export function Topbar({ user }: { user: SessionUser }) {
 
   return (
     <>
-      <header className="app-drag sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-white/[0.06] bg-[#050505]/90 backdrop-blur-md px-4 md:px-6">
+      <header className="app-drag sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-white/[0.07] bg-[#09090B]/85 backdrop-blur-xl px-4 md:px-6">
         <div className="flex items-center gap-3 app-no-drag">
           <button className="rounded-md p-1.5 text-[#71717A] hover:bg-white/[0.04] hover:text-[#F5F5F7] md:hidden" aria-label="Abrir menú">
             <Menu className="h-5 w-5" />
@@ -48,7 +48,7 @@ export function Topbar({ user }: { user: SessionUser }) {
             ))}
           </div>
           <Button variant="outline" size="sm" className="h-8 text-xs border-white/10 bg-white/[0.03] hover:bg-white/[0.08]" onClick={() => setAddCashOpen(true)}>
-            <Wallet className="h-3.5 w-3.5 mr-1.5 text-[#FF00B8]" /> Agregar dinero
+            <Wallet className="h-3.5 w-3.5 mr-1.5 text-[#0A84FF]" /> Agregar dinero
           </Button>
           <Button variant="magenta" size="sm" className="h-8 text-xs" onClick={() => router.push("/dashboard/registro")}>
             <Plus className="h-3.5 w-3.5 mr-1.5" /> Registrar movimiento

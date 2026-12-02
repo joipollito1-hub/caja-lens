@@ -36,7 +36,7 @@ export function Sidebar({ collapsed, onToggle, user }: { collapsed: boolean; onT
 
   return (
     <>
-      <aside className={cn("hidden md:flex flex-col border-r border-white/[0.06] bg-[#080808] transition-all duration-200", collapsed ? "w-[68px]" : "w-[240px]")}>
+      <aside className={cn("hidden md:flex flex-col border-r border-white/[0.07] bg-[#0C0C0E]/95 transition-all duration-200", collapsed ? "w-[68px]" : "w-[240px]")}>
         <div className="flex items-center justify-between h-14 px-4 border-b border-white/[0.06]">
           <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
             <img src={LOGO_DATA_URI} alt="Logo" className="w-8 h-8 shrink-0 rounded-lg object-cover" />
@@ -53,8 +53,8 @@ export function Sidebar({ collapsed, onToggle, user }: { collapsed: boolean; onT
             const active = pathname === item.href
             return (
               <Link key={item.name} href={item.href} title={collapsed ? item.name : undefined}
-                className={cn("flex items-center gap-3 rounded-md px-3 py-2 text-[13px] font-medium transition-colors",
-                  active ? "bg-[#FF00B8]/[0.12] text-[#FF00B8]" : "text-[#A3A3A3] hover:text-[#F5F5F5] hover:bg-white/[0.04]")}>
+                className={cn("flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors",
+                  active ? "bg-white/[0.09] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)]" : "text-[#A1A1AA] hover:text-[#F5F5F7] hover:bg-white/[0.04]")}>
                 <Icon className="h-[18px] w-[18px] shrink-0" />
                 {!collapsed && <span className="truncate">{item.name}</span>}
               </Link>

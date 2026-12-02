@@ -37,16 +37,17 @@
     border-color: rgba(255, 255, 255, 0.1);
   }
   body {
-    background: #050505;
-    color: #F5F5F5;
+    background: #09090B;
+    color: #F5F5F7;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   input, select, textarea {
-    background: #111111;
+    background: #141417;
     border-color: rgba(255, 255, 255, 0.1);
-    color: #F5F5F5;
+    color: #F5F5F7;
     color-scheme: dark;
   }
   input::placeholder, textarea::placeholder {

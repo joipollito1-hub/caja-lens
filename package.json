@@ -1,6 +1,6 @@
 {
   "name": "caja-lens",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "private": true,
   "description": "Caja Lens - Central financiera diaria para tiendas (efectivo y Yape)",
   "main": "electron/main.js",

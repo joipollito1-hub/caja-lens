@@ -137,10 +137,10 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
             <p className="text-[11px] text-[#737373] mt-0.5">Gastos operativos del negocio (luz, internet, compras) separados de tus retiros personales</p>
           </div>
           <div className="flex items-center gap-3 text-[11px]">
-            <Link href="/dashboard/billetera" className="font-medium text-[#FF00B8] hover:underline whitespace-nowrap">
+            <Link href="/dashboard/billetera" className="font-medium text-[#0A84FF] hover:underline whitespace-nowrap">
               Mi Billetera →
             </Link>
-            <Link href="/dashboard/estadisticas" className="font-medium text-[#A3A3A3] hover:text-white whitespace-nowrap">
+            <Link href="/dashboard/estadisticas" className="font-medium text-[#A1A1AA] hover:text-white whitespace-nowrap">
               Estadísticas →
             </Link>
           </div>
@@ -156,8 +156,8 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
               return (
                 <div
                   key={item.title}
-                  className={`rounded-xl border p-4 transition-colors ${
-                    item.active ? "border-[#FF00B8]/40 bg-[#FF00B8]/[0.04]" : "border-white/[0.06] bg-white/[0.02]"
+                  className={`rounded-2xl border p-4 transition-colors ${
+                    item.active ? "border-[#0A84FF]/40 bg-[#0A84FF]/[0.06]" : "border-white/[0.07] bg-white/[0.02]"
                   }`}
                 >
                   <div className="flex items-center justify-between">

@@ -232,16 +232,16 @@ export function BilleteraClient({
   return (
     <div className="space-y-6">
       {/* Perfil del dueño */}
-      <Card className="bg-[#0B0B0B] border-white/[0.08]">
+      <Card className="bg-[#111114]/95 border-white/[0.08]">
         <CardContent className="p-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="relative">
               <img
                 src={avatarUrl}
                 alt={user.name}
-                className="w-16 h-16 rounded-2xl object-cover border border-[#FF00B8]/40 bg-white/[0.04]"
+                className="w-16 h-16 rounded-2xl object-cover border border-white/15 bg-white/[0.04]"
               />
-              <label className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#FF00B8] text-white flex items-center justify-center cursor-pointer shadow-lg hover:opacity-90 transition-opacity" title="Cambiar foto">
+              <label className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#0A84FF] text-white flex items-center justify-center cursor-pointer shadow-lg hover:opacity-90 transition-opacity" title="Cambiar foto">
                 <Camera className="w-3.5 h-3.5" />
                 <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
               </label>
@@ -249,7 +249,7 @@ export function BilleteraClient({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-lg font-semibold text-white tracking-tight">Mi Billetera · {user.name}</h1>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF00B8]/15 text-[#FF00B8] border border-[#FF00B8]/30">
+                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0A84FF]/15 text-[#0A84FF] border border-[#0A84FF]/30">
                   Solo dueño
                 </span>
               </div>
@@ -479,7 +479,7 @@ export function BilleteraClient({
                 <label className="text-[11px] text-[#A3A3A3] block mb-1">Motivo</label>
                 <Input type="text" placeholder="Uso personal..." value={takeNote} onChange={(e) => setTakeNote(e.target.value)} className="h-9 bg-black/50 border-white/10 text-xs" />
               </div>
-              <Button type="submit" disabled={isPending} className="h-9 text-xs bg-[#FF00B8] hover:bg-[#FF00B8]/90 text-white font-medium">
+              <Button type="submit" disabled={isPending} className="h-9 text-xs bg-[#0A84FF] hover:bg-[#0077ED] text-white font-medium">
                 {isPending ? "Guardando..." : "Retirar y sumar a deuda"}
               </Button>
             </form>
