@@ -15,7 +15,11 @@ const VALID: Range[] = ["today", "7d", "month", "year", "all"]
 
 function num(v: any) { return Number(v ?? 0) }
 
-function limaNow() { return toZonedTime(new Date(), process.env.TZ || "America/Lima") }
+function limaNow() {
+  const rawTz = (process.env.APP_TZ || process.env.TZ || "").trim()
+  const tz = rawTz && !rawTz.startsWith(":") && rawTz !== "UTC" ? rawTz : "America/Lima"
+  return toZonedTime(new Date(), tz)
+}
 
 function rangeBounds(range: Range): { start: Date; end: Date; prevStart: Date | null; prevEnd: Date | null } {
   const now = new Date()

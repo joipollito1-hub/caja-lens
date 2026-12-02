@@ -1,7 +1,8 @@
 import { formatInTimeZone, toZonedTime } from "date-fns-tz"
 import { formatDistanceToNowStrict, parseISO } from "date-fns"
 
-const TZ = process.env.TZ || "America/Lima"
+const rawTz = (process.env.APP_TZ || process.env.TZ || "").trim()
+const TZ = rawTz && !rawTz.startsWith(":") && rawTz !== "UTC" ? rawTz : "America/Lima"
 const CURRENCY_SYMBOL = process.env.DEFAULT_CURRENCY_SYMBOL || "S/"
 
 export function money(value: number | string | null | undefined): string {
