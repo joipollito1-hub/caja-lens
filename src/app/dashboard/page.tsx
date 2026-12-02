@@ -133,7 +133,7 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
                 </linearGradient>
               </defs>
               {(() => {
-                const vals = weekData.map((d) => Math.max(0, d.ingresos - d.gastos))
+                const vals = weekData.map((d) => Math.max(0, d.income - d.expense))
                 const maxV = Math.max(10, ...vals.map((v) => Math.abs(v)))
                 const pts = vals.map((v, i) => {
                   const x = vals.length > 1 ? (i / (vals.length - 1)) * 600 : 300
@@ -325,14 +325,6 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
                     </div>
                   )
                 })}
-              </div>
-              <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
-                <span className="text-[#A3A3A3]">
-                  Fórmula ({periodLabel}): <strong className="text-white tabular-nums">{money(flow.income)}</strong> ventas − <strong className="text-white tabular-nums">{money(flow.expense)}</strong> tienda = <strong className={flow.net >= 0 ? "text-[#30D158] tabular-nums" : "text-[#FF453A] tabular-nums"}>{money(flow.net)}</strong> ganancia
-                </span>
-                <span className="text-[#737373] tabular-nums">
-                  Tras retiros ({money(flow.withdrawals)}): <strong className="text-[#E5E5E5]">{money(flow.net - flow.withdrawals)}</strong>
-                </span>
               </div>
             </CardContent>
           </Card>

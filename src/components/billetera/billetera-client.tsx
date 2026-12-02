@@ -280,122 +280,95 @@ export function BilleteraClient({
         </div>
       )}
 
-      {/* 3 Tarjetas principales estilo Apple Wallet / Aura Bank */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        {/* Deuda Principal - Metal Card */}
-        <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-2xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-widest text-[#A1A1AA] flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5 text-[#0A84FF]" /> Deuda Principal · Caja
-              </span>
-              <span className="text-[10px] text-[#71717A] tracking-widest">•••• EFEC</span>
-            </div>
-            <div className="mt-4 text-3xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(summary.currentCashDebt)}</div>
+      {/* 2 Tarjetas principales limpias estilo Apple Wallet */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Deuda Principal - Metal Card limpia */}
+        <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-6 shadow-2xl flex flex-col justify-between min-h-[176px]">
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="text-[11px] font-medium uppercase tracking-widest text-[#A1A1AA] flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5 text-[#0A84FF]" /> Deuda Principal · Caja
+            </span>
+            <span className="text-[10px] text-[#71717A] tracking-widest">•••• EFEC</span>
           </div>
-          <div className="mt-4 rounded-xl bg-black/35 border border-white/[0.06] p-3 space-y-1.5 text-[11px]">
-            <div className="flex justify-between text-[#A3A3A3]">
-              <span>Base registrada (hasta activación):</span>
-              <span className="tabular-nums text-white font-medium">{fmtMoney(summary.baseCashDebt)}</span>
-            </div>
-            <div className="flex justify-between text-[#737373] pl-2">
-              <span>• Retiros en la app (histórico):</span>
-              <span className="tabular-nums">{fmtMoney(summary.historicalWithdrawalsTotal)}</span>
-            </div>
-            <div className="flex justify-between text-[#737373] pl-2">
-              <span>• Deuda anterior (antes de la app):</span>
-              <span className="tabular-nums">{fmtMoney(summary.priorDebtBeforeApp)}</span>
-            </div>
-            <div className="border-t border-white/[0.06] pt-1.5 flex justify-between text-[#FF9F0A]">
-              <span>+ Nuevos retiros desde activación:</span>
-              <span className="tabular-nums">{fmtMoney(summary.newWithdrawalsTotal + summary.externalCashAdds)}</span>
-            </div>
-            <div className="flex justify-between text-[#30D158]">
-              <span>− Abonos / pagos realizados:</span>
-              <span className="tabular-nums">{fmtMoney(summary.cashDebtPayments)}</span>
-            </div>
+          <div className="relative z-10 my-4">
+            <div className="text-3xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(summary.currentCashDebt)}</div>
+            <p className="text-[11px] text-[#A1A1AA] mt-1">Saldo actual pendiente en efectivo/caja</p>
+          </div>
+          <div className="relative z-10 flex items-center justify-between text-[10px] text-[#71717A] pt-3 border-t border-white/[0.08]">
+            <span>Base inicial: {fmtMoney(summary.baseCashDebt)}</span>
+            <span className="text-[#30D158] font-medium">Abonos: −{fmtMoney(summary.cashDebtPayments)}</span>
           </div>
         </div>
 
-        {/* Deuda en Crédito - Gradient Wallet Card */}
-        <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-5 shadow-2xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-widest text-amber-300/80 flex items-center gap-1.5">
-                <CreditCard className="w-3.5 h-3.5 text-[#FF9F0A]" /> Crédito · Comparativa
-              </span>
-              <span className="text-[10px] text-amber-200/40 tracking-widest">•••• CRED</span>
-            </div>
-            <div className="mt-4 text-3xl font-semibold text-[#FF9F0A] tabular-nums tracking-tight">{fmtMoney(summary.currentCreditDebt)}</div>
-            <p className="mt-2 text-[11px] text-[#A1A1AA]">
-              Apartado comparativo independiente. No altera tu deuda principal ni la caja, salvo cuando elijas abonar directo a caja.
-            </p>
+        {/* Deuda en Crédito - Gradient Wallet Card limpia */}
+        <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-6 shadow-2xl flex flex-col justify-between min-h-[176px]">
+          <div className="relative z-10 flex items-center justify-between">
+            <span className="text-[11px] font-medium uppercase tracking-widest text-amber-300/80 flex items-center gap-1.5">
+              <CreditCard className="w-3.5 w-3.5 text-[#FF9F0A]" /> Crédito · Comparativa
+            </span>
+            <span className="text-[10px] text-amber-200/40 tracking-widest">•••• CRED</span>
           </div>
-          <div className="mt-4 rounded-xl bg-black/35 border border-white/[0.06] p-3 space-y-1.5 text-[11px]">
-            <div className="flex justify-between text-[#A3A3A3]">
-              <span>Referencia base crédito:</span>
-              <span className="tabular-nums text-white">{fmtMoney(creditBase)}</span>
-            </div>
-            <div className="flex justify-between text-[#A3A3A3]">
-              <span>Total ambas posiciones (ref.):</span>
-              <span className="tabular-nums font-medium text-white">{fmtMoney(summary.combinedTotal)}</span>
-            </div>
+          <div className="relative z-10 my-4">
+            <div className="text-3xl font-semibold text-[#FF9F0A] tabular-nums tracking-tight">{fmtMoney(summary.currentCreditDebt)}</div>
+            <p className="text-[11px] text-[#A1A1AA] mt-1">Apartado comparativo independiente</p>
+          </div>
+          <div className="relative z-10 flex items-center justify-between text-[10px] text-[#71717A] pt-3 border-t border-white/[0.08]">
+            <span>Base crédito: {fmtMoney(creditBase)}</span>
+            <span className="text-white/80 font-medium">Total ref: {fmtMoney(summary.combinedTotal)}</span>
           </div>
         </div>
+      </div>
 
-        {/* Fórmula rápida de ganancia - Emerald Metal Card */}
-        <div className="wallet-smoke wallet-smoke-green wallet-card-hover relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-[#10241B] via-[#0F1714] to-[#080B0A] p-5 shadow-2xl flex flex-col justify-between">
-          <div className="relative z-10 pb-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium uppercase tracking-widest text-emerald-300/80 flex items-center gap-1.5">
-                <Calculator className="w-3.5 h-3.5 text-[#30D158]" /> Fórmula Ganancia (Mes)
-              </span>
-              <span className="text-[10px] text-emerald-200/40 tracking-widest">•••• NETO</span>
+      {/* Desglose detallado separado + Simulador */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Card className="lg:col-span-7 p-5">
+          <h3 className="text-[13px] font-semibold text-white mb-3">Desglose detallado de tu Deuda Principal</h3>
+          <div className="grid gap-2.5 sm:grid-cols-2 text-xs">
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 flex justify-between items-center">
+              <span className="text-[#A1A1AA]">Retiros app (histórico)</span>
+              <span className="text-white font-medium tabular-nums">{fmtMoney(summary.historicalWithdrawalsTotal)}</span>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 flex justify-between items-center">
+              <span className="text-[#A1A1AA]">Deuda anterior (pre-app)</span>
+              <span className="text-white font-medium tabular-nums">{fmtMoney(summary.priorDebtBeforeApp)}</span>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 flex justify-between items-center">
+              <span className="text-[#FF9F0A]">+ Nuevos retiros / extras</span>
+              <span className="text-[#FF9F0A] font-medium tabular-nums">+{fmtMoney(summary.newWithdrawalsTotal + summary.externalCashAdds)}</span>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3 flex justify-between items-center">
+              <span className="text-[#30D158]">− Abonos realizados</span>
+              <span className="text-[#30D158] font-medium tabular-nums">−{fmtMoney(summary.cashDebtPayments)}</span>
             </div>
           </div>
-          <div className="relative z-10 space-y-2.5 text-[12px]">
-            <div className="flex justify-between">
-              <span className="text-[#A3A3A3]">Ventas del mes:</span>
-              <span className="text-emerald-400 font-medium tabular-nums">{fmtMoney(monthStats.income)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#A3A3A3]">− Gastos de la tienda:</span>
-              <span className="text-white tabular-nums">{fmtMoney(monthStats.storeExpense)}</span>
-            </div>
-            <div className="flex justify-between border-t border-white/[0.06] pt-1.5">
-              <span className="text-[#E5E5E5] font-medium">= Ganancia del negocio:</span>
-              <span className={`font-semibold tabular-nums ${monthStoreProfit >= 0 ? "text-emerald-400" : "text-[#0A84FF]"}`}>
-                {fmtMoney(monthStoreProfit)}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#A3A3A3]">− Tus retiros del mes:</span>
-              <span className="text-amber-400 tabular-nums">{fmtMoney(monthStats.withdrawals)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-[#E5E5E5] font-medium">= Libre tras retiros:</span>
-              <span className="text-white font-semibold tabular-nums">{fmtMoney(monthOwnerNet)}</span>
-            </div>
+        </Card>
 
-            <div className="mt-2 pt-2 border-t border-white/[0.06] space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] text-[#737373]">Simular abono hoy (S/):</span>
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.1"
-                  value={simPay}
-                  onChange={(e) => setSimPay(e.target.value)}
-                  className="h-7 w-24 text-right text-xs bg-black/40 border-white/10"
-                />
-              </div>
-              <div className="flex justify-between text-[11px] text-[#A3A3A3]">
-                <span>Deuda quedaría en: <strong className="text-white tabular-nums">{fmtMoney(Math.max(0, summary.currentCashDebt - simVal))}</strong></span>
-                <span>Caja subiría a: <strong className="text-[#30D158] tabular-nums">{fmtMoney(accounts.total + simVal)}</strong></span>
-              </div>
+        <Card className="lg:col-span-5 p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 className="text-[13px] font-semibold text-white">Simulador rápido de abono</h3>
+              <p className="text-[11px] text-[#71717A]">Calcula cómo queda tu deuda y tu Caja</p>
+            </div>
+            <Input
+              type="number"
+              min="0"
+              step="0.1"
+              value={simPay}
+              onChange={(e) => setSimPay(e.target.value)}
+              className="h-8 w-24 text-right text-xs bg-black/40 border-white/10"
+            />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+              <span className="text-[10px] text-[#71717A] block">Deuda quedaría en</span>
+              <span className="text-base font-semibold text-white tabular-nums">{fmtMoney(Math.max(0, summary.currentCashDebt - simVal))}</span>
+            </div>
+            <div className="rounded-xl bg-white/[0.03] border border-white/[0.06] p-3">
+              <span className="text-[10px] text-[#71717A] block">Caja subiría a</span>
+              <span className="text-base font-semibold text-[#30D158] tabular-nums">{fmtMoney(accounts.total + simVal)}</span>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Acciones de Mi Billetera */}
