@@ -13,6 +13,7 @@ try {
 }
 
 let mainWindow
+let currentWindowMode = "login"
 let serverProcess
 const PORT = 3210
 
@@ -163,6 +164,9 @@ function isLoginUrl(url = "") {
 
 function applyLoginWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return
+  currentWindowMode = "login"
+  if (mainWindow.isFullScreen()) mainWindow.setFullScreen(false)
+  if (mainWindow.isMaximized()) mainWindow.unmaximize()
   mainWindow.setHasShadow(false)
   mainWindow.setMinimumSize(400, 530)
   mainWindow.setSize(400, 530)
@@ -176,14 +180,18 @@ function applyLoginWindow() {
 
 function applyMainWindow() {
   if (!mainWindow || mainWindow.isDestroyed()) return
+  if (currentWindowMode === "main") return
+  currentWindowMode = "main"
   mainWindow.setHasShadow(true)
   mainWindow.setResizable(true)
   mainWindow.setMaximizable(true)
   mainWindow.setFullScreenable(true)
   mainWindow.setMinimumSize(1120, 700)
-  mainWindow.setSize(1360, 840)
-  mainWindow.center()
-  mainWindow.setBackgroundColor("#050505")
+  if (!mainWindow.isMaximized() && !mainWindow.isFullScreen()) {
+    mainWindow.setSize(1360, 840)
+    mainWindow.center()
+  }
+  mainWindow.setBackgroundColor("#09090B")
   mainWindow.webContents.send("window:mode", "main")
 }
 

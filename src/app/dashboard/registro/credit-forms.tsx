@@ -17,10 +17,10 @@ export function CreditSaleForm() {
   const [state, action] = useFormState(createCreditSale, null)
   const today = businessDateStr()
   return (
-    <Card className="border-amber-500/20 bg-[#0A0A0A]">
+    <Card className="border-amber-500/20 bg-white/[0.035] backdrop-blur-2xl">
       <CardHeader><CardTitle className="text-base text-amber-400">Registrar fiado</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+        {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
         {state?.ok && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">Fiado registrado.</div>}
         <form action={action} className="space-y-3">
           <input type="hidden" name="date" value={today} />
@@ -38,10 +38,10 @@ export function CreditCollectionForm() {
   const [state, action] = useFormState(createCreditCollection, null)
   const today = businessDateStr()
   return (
-    <Card className="border-emerald-500/20 bg-[#0A0A0A]">
+    <Card className="border-emerald-500/20 bg-white/[0.035] backdrop-blur-2xl">
       <CardHeader><CardTitle className="text-base text-emerald-400">Cobrar fiado</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+        {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
         {state?.ok && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">Cobro registrado.</div>}
         <form action={action} className="space-y-3">
           <input type="hidden" name="date" value={today} />

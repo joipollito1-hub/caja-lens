@@ -58,7 +58,7 @@ export function Topbar({ user }: { user: SessionUser }) {
         <div className="flex items-center gap-1 app-no-drag">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button className="rounded-full outline-none ring-offset-[#050505] focus-visible:ring-2 focus-visible:ring-[#FF00B8]/40">
+              <button className="rounded-full outline-none ring-offset-[#050505] focus-visible:ring-2 focus-visible:ring-[#0A84FF]/40">
                 <UserAvatar name={user.name} avatarUrl={user.avatarUrl} className="w-8 h-8 text-[11px]" />
               </button>
             </DropdownMenuTrigger>
@@ -74,7 +74,7 @@ export function Topbar({ user }: { user: SessionUser }) {
               <DropdownMenuItem onClick={() => setProfileOpen(true)} className="rounded-xl px-2.5 py-2 text-[13px] text-[#E4E4E7] focus:bg-white/[0.06] cursor-pointer">
                 <Camera className="h-4 w-4 mr-2.5 text-[#A1A1AA]" /> Cambiar foto de perfil
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => (window.location.href = "/api/auth/logout")} className="rounded-xl px-2.5 py-2 text-[13px] text-[#FF00B8] focus:bg-[#FF00B8]/10 focus:text-[#FF00B8] cursor-pointer">
+              <DropdownMenuItem onClick={() => (window.location.href = "/api/auth/logout")} className="rounded-xl px-2.5 py-2 text-[13px] text-[#0A84FF] focus:bg-[#0A84FF]/10 focus:text-[#0A84FF] cursor-pointer">
                 <LogOut className="h-4 w-4 mr-2.5" /> Cerrar sesión
               </DropdownMenuItem>
             </DropdownMenuContent>

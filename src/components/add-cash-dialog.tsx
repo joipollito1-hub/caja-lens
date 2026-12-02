@@ -35,10 +35,10 @@ export function AddCashDialog({ open, onOpenChange }: { open: boolean; onOpenCha
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-white/10 bg-[#0A0A0A] text-[#F5F5F5] sm:max-w-md">
+      <DialogContent className="border-white/10 bg-white/[0.035] backdrop-blur-2xl text-[#F5F5F5] sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <Wallet className="h-4 w-4 text-[#FF00B8]" /> Agregar dinero a caja
+            <Wallet className="h-4 w-4 text-[#0A84FF]" /> Agregar dinero a caja
           </DialogTitle>
           <p className="text-xs text-[#A3A3A3]">
             Suma efectivo o Yape disponible (ej. para dar vuelto o reponer caja) sin contarlo como venta.
@@ -46,7 +46,7 @@ export function AddCashDialog({ open, onOpenChange }: { open: boolean; onOpenCha
         </DialogHeader>
 
         {state?.error && (
-          <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-xs text-[#FF00B8]">
+          <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-xs text-[#0A84FF]">
             {state.error}
           </div>
         )}
@@ -65,7 +65,7 @@ export function AddCashDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                 onClick={() => setAccountType(t)}
                 className={`h-9 rounded-lg border text-xs font-medium transition ${
                   accountType === t
-                    ? "border-[#FF00B8]/60 bg-[#FF00B8]/15 text-[#F5F5F5]"
+                    ? "border-[#0A84FF]/60 bg-[#0A84FF]/15 text-[#F5F5F5]"
                     : "border-white/10 bg-white/[0.02] text-[#A3A3A3] hover:text-[#F5F5F5]"
                 }`}
               >
@@ -93,7 +93,7 @@ export function AddCashDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                   key={preset}
                   type="button"
                   onClick={() => setAmount(String(preset))}
-                  className="px-2.5 py-1 rounded-md border border-white/10 bg-white/[0.03] text-[11px] text-[#D4D4D8] hover:border-[#FF00B8]/40"
+                  className="px-2.5 py-1 rounded-md border border-white/10 bg-white/[0.03] text-[11px] text-[#D4D4D8] hover:border-[#0A84FF]/40"
                 >
                   +S/ {preset}
                 </button>

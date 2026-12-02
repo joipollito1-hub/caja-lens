@@ -22,13 +22,13 @@ export default function GastosPage() {
         <h1 className="text-2xl font-bold text-[#F5F5F5]">Gastos y retiros</h1>
         <p className="text-[#A3A3A3] text-sm">Registra salidas con la regla correcta: retiro personal no es gasto operativo.</p>
       </div>
-      <Card className="border-white/10 bg-[#0A0A0A]">
+      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardContent className="p-4 text-sm text-[#A3A3A3] border-b border-white/5">
-          <span className="text-[#F5F5F5] font-medium">Corte de caja:</span> si quieres sacar plata de la caja para ahorro/pago mensual, registra tipo <span className="text-[#F5F5F5]">Retiro personal</span> o <span className="text-[#F5F5F5]">Gasto del negocio</span> según corresponda, categoría <span className="text-[#FF00B8]">Corte de caja</span>.
+          <span className="text-[#F5F5F5] font-medium">Corte de caja:</span> si quieres sacar plata de la caja para ahorro/pago mensual, registra tipo <span className="text-[#F5F5F5]">Retiro personal</span> o <span className="text-[#F5F5F5]">Gasto del negocio</span> según corresponda, categoría <span className="text-[#0A84FF]">Corte de caja</span>.
         </CardContent>
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Nueva salida</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+          {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
           {state?.ok && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">Salida registrada.</div>}
           <form action={action} className="grid gap-4 sm:grid-cols-2">
             <input type="hidden" name="date" value={today} />

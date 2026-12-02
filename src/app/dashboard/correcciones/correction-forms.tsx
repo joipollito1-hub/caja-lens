@@ -4,7 +4,7 @@ import { useFormState, useFormStatus } from "react-dom"
 import { useEffect, useState } from "react"
 import { correctMovement, correctOpening, createAdjustment, deleteDay } from "./actions"
 
-const inputCls = "flex h-10 w-full rounded-md border border-white/10 bg-[#111] px-3 text-sm outline-none focus:border-[#FF00B8]/50"
+const inputCls = "flex h-10 w-full rounded-md border border-white/10 bg-[#111] px-3 text-sm outline-none focus:border-[#0A84FF]/50"
 const labelCls = "text-xs text-[#A3A3A3]"
 
 function Submit({ text, pendingText, danger }: { text: string; pendingText: string; danger?: boolean }) {
@@ -13,7 +13,7 @@ function Submit({ text, pendingText, danger }: { text: string; pendingText: stri
     <button
       type="submit"
       disabled={pending}
-      className={`h-10 px-4 rounded-md text-sm font-medium text-white disabled:opacity-50 ${danger ? "bg-red-600 hover:bg-red-500" : "bg-[#FF00B8] hover:bg-[#ff1ac3]"}`}
+      className={`h-10 px-4 rounded-md text-sm font-medium text-white disabled:opacity-50 ${danger ? "bg-red-600 hover:bg-red-500" : "bg-[#0A84FF] hover:bg-[#ff1ac3]"}`}
     >
       {pending ? pendingText : text}
     </button>
@@ -21,7 +21,7 @@ function Submit({ text, pendingText, danger }: { text: string; pendingText: stri
 }
 
 function Feedback({ state }: { state: any }) {
-  if (state?.error) return <p className="text-xs text-[#FF00B8]">{state.error}</p>
+  if (state?.error) return <p className="text-xs text-[#0A84FF]">{state.error}</p>
   if (state?.ok) return <p className="text-xs text-emerald-400">{state.message || "Listo."}</p>
   return null
 }
@@ -38,15 +38,15 @@ export function CorrectMovementButton({ id, label, amount, category, description
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="text-xs text-[#A3A3A3] hover:text-[#FF00B8]">Corregir</button>
+      <button onClick={() => setOpen(true)} className="text-xs text-[#A3A3A3] hover:text-[#0A84FF]">Corregir</button>
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-lg border border-white/10 bg-[#0A0A0A] p-5 space-y-3">
+          <div className="w-full max-w-md rounded-lg border border-white/10 bg-white/[0.035] backdrop-blur-2xl p-5 space-y-3">
             <h3 className="font-semibold text-[#F5F5F5]">Corregir {label.toLowerCase()}</h3>
             <p className="text-xs text-[#A3A3A3]">
               El original queda marcado como corregido y se crea el reemplazo. Ambos quedan en auditoría.
             </p>
-            {state?.error && <p className="text-xs text-[#FF00B8]">{state.error}</p>}
+            {state?.error && <p className="text-xs text-[#0A84FF]">{state.error}</p>}
             <form action={action} className="space-y-3">
               <input type="hidden" name="id" value={id} />
               <div>

@@ -103,15 +103,15 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
           <h1 className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#F5F5F5]">Dashboard</h1>
         </div>
         <div className="text-[13px] text-[#737373]">
-          {fmtDate(now, "dd/MM/yyyy")} · <span className={shift?.status === "OPEN" ? "text-[#FF00B8]" : shift?.status === "CLOSED" ? "text-emerald-400" : "text-[#A3A3A3]"}>Caja {shift?.status === "OPEN" ? "abierta" : shift?.status === "CLOSED" ? "cerrada" : "sin abrir"}</span>
+          {fmtDate(now, "dd/MM/yyyy")} · <span className={shift?.status === "OPEN" ? "text-[#0A84FF]" : shift?.status === "CLOSED" ? "text-emerald-400" : "text-[#A3A3A3]"}>Caja {shift?.status === "OPEN" ? "abierta" : shift?.status === "CLOSED" ? "cerrada" : "sin abrir"}</span>
         </div>
       </div>
 
       {alerts.length > 0 && (
         <div className="grid gap-3 md:grid-cols-2">
           {alerts.map((a, i) => (
-            <div key={i} className={`rounded-xl border px-4 py-3 flex items-start gap-3 ${a.tone === "magenta" ? "border-[#FF00B8]/20 bg-[#FF00B8]/[0.04]" : "border-amber-500/20 bg-amber-500/[0.04]"}`}>
-              <AlertTriangle className={`h-4 w-4 mt-0.5 shrink-0 ${a.tone === "magenta" ? "text-[#FF00B8]" : "text-amber-400"}`} />
+            <div key={i} className={`rounded-xl border px-4 py-3 flex items-start gap-3 ${a.tone === "magenta" ? "border-[#0A84FF]/20 bg-[#0A84FF]/[0.04]" : "border-amber-500/20 bg-amber-500/[0.04]"}`}>
+              <AlertTriangle className={`h-4 w-4 mt-0.5 shrink-0 ${a.tone === "magenta" ? "text-[#0A84FF]" : "text-amber-400"}`} />
               <p className="text-[13px] text-[#D4D4D4]">{a.text}</p>
             </div>
           ))}
@@ -122,9 +122,43 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
       <div className="grid gap-5 xl:grid-cols-12">
         {/* Columna principal (8 cols) */}
         <div className="xl:col-span-8 space-y-5">
-          {/* Mis Cuentas + Tarjetas Visuales */}
-          <Card className="p-6">
-            <div className="flex items-center justify-between mb-5">
+          {/* Mis Cuentas + Tarjetas Visuales + Gráfica sutil de fondo */}
+          <Card className="relative overflow-hidden p-6">
+            {/* Gráfica estadística sutil de fondo */}
+            <svg viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-30">
+              <defs>
+                <linearGradient id="dashBgArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#0A84FF" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#0A84FF" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {(() => {
+                const vals = weekData.map((d) => Math.max(0, d.ingresos - d.gastos))
+                const maxV = Math.max(10, ...vals.map((v) => Math.abs(v)))
+                const pts = vals.map((v, i) => {
+                  const x = vals.length > 1 ? (i / (vals.length - 1)) * 600 : 300
+                  const y = 145 - (Math.max(0, v) / maxV) * 95
+                  return `${x.toFixed(1)},${y.toFixed(1)}`
+                })
+                const lineD = pts.length ? `M ${pts.join(" L ")}` : "M 0,120 L 600,120"
+                const areaD = `${lineD} L 600,180 L 0,180 Z`
+                return (
+                  <>
+                    {vals.map((v, i) => {
+                      const x = vals.length > 1 ? 25 + (i / (vals.length - 1)) * 550 : 300
+                      const h = 18 + (Math.max(0, v) / maxV) * 85
+                      return (
+                        <rect key={i} x={x - 3} y={165 - h} width="6" height={h} rx="3" fill={i % 2 === 0 ? "#30D158" : "#0A84FF"} opacity="0.24" />
+                      )
+                    })}
+                    <path d={areaD} fill="url(#dashBgArea)" />
+                    <path d={lineD} fill="none" stroke="#0A84FF" strokeWidth="2" strokeOpacity="0.55" />
+                  </>
+                )
+              })()}
+            </svg>
+
+            <div className="relative z-10 flex items-center justify-between mb-5">
               <div>
                 <h2 className="text-[15px] font-semibold text-white tracking-tight">Mis Cuentas</h2>
                 <p className="text-xs text-[#71717A]">Dinero disponible en tiempo real</p>
@@ -137,7 +171,7 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
               </span>
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-12 items-center">
+            <div className="relative z-10 grid gap-5 lg:grid-cols-12 items-center">
               <div className="lg:col-span-5 space-y-4">
                 <div>
                   <span className="text-xs text-[#A1A1AA]">Balance Total</span>
@@ -164,35 +198,50 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
                 </div>
               </div>
 
-              {/* Tarjetas estilo Wallet */}
-              <div className="lg:col-span-7 grid gap-3 sm:grid-cols-2">
-                <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-4 shadow-xl">
-                  <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
+              {/* 3 Tarjetas estilo Wallet (Efectivo, Yape, Por cobrar) con efecto humo sutil */}
+              <div className="lg:col-span-7 grid gap-3 sm:grid-cols-3">
+                <div className="wallet-smoke wallet-smoke-green wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-4 shadow-xl">
+                  <div className="relative z-10 flex items-center justify-between text-[10px] text-[#A1A1AA]">
                     <span className="font-medium text-white/90">CAJA LENS</span>
-                    <Banknote className="h-4 w-4 text-[#30D158]" />
+                    <Banknote className="h-3.5 w-3.5 text-[#30D158]" />
                   </div>
-                  <div className="mt-5">
-                    <span className="text-[11px] text-[#A1A1AA] block">Efectivo físico</span>
-                    <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">{money(accounts.cash)}</span>
+                  <div className="relative z-10 mt-4">
+                    <span className="text-[10px] text-[#A1A1AA] block">Efectivo físico</span>
+                    <span className="text-xl font-semibold text-white tabular-nums tracking-tight">{money(accounts.cash)}</span>
                   </div>
-                  <div className="mt-4 flex items-center justify-between text-[10px] text-[#71717A] tracking-widest">
-                    <span>•••• •••• CASH</span>
+                  <div className="relative z-10 mt-3 flex items-center justify-between text-[9px] text-[#71717A] tracking-widest">
+                    <span>•••• CASH</span>
                     <span className="text-[#30D158] font-medium">ACTIVO</span>
                   </div>
                 </div>
 
-                <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#0A84FF]/25 via-[#151824] to-[#0B0C10] p-4 shadow-xl">
-                  <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
+                <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#0A84FF]/25 via-[#151824] to-[#0B0C10] p-4 shadow-xl">
+                  <div className="relative z-10 flex items-center justify-between text-[10px] text-[#A1A1AA]">
                     <span className="font-medium text-white/90">YAPE DIGITAL</span>
-                    <CreditCard className="h-4 w-4 text-[#0A84FF]" />
+                    <CreditCard className="h-3.5 w-3.5 text-[#0A84FF]" />
                   </div>
-                  <div className="mt-5">
-                    <span className="text-[11px] text-[#A1A1AA] block">Billetera Yape</span>
-                    <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">{money(accounts.yape)}</span>
+                  <div className="relative z-10 mt-4">
+                    <span className="text-[10px] text-[#A1A1AA] block">Billetera Yape</span>
+                    <span className="text-xl font-semibold text-white tabular-nums tracking-tight">{money(accounts.yape)}</span>
                   </div>
-                  <div className="mt-4 flex items-center justify-between text-[10px] text-[#71717A] tracking-widest">
-                    <span>•••• •••• YAPE</span>
+                  <div className="relative z-10 mt-3 flex items-center justify-between text-[9px] text-[#71717A] tracking-widest">
+                    <span>•••• YAPE</span>
                     <span className="text-[#0A84FF] font-medium">ONLINE</span>
+                  </div>
+                </div>
+
+                <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/20 via-[#1B1610] to-[#0B0907] p-4 shadow-xl">
+                  <div className="relative z-10 flex items-center justify-between text-[10px] text-amber-200/80">
+                    <span className="font-medium">POR COBRAR</span>
+                    <Wallet className="h-3.5 w-3.5 text-[#FF9F0A]" />
+                  </div>
+                  <div className="relative z-10 mt-4">
+                    <span className="text-[10px] text-[#A1A1AA] block">Fiado pendiente</span>
+                    <span className="text-xl font-semibold text-[#FF9F0A] tabular-nums tracking-tight">{money(receivable)}</span>
+                  </div>
+                  <div className="relative z-10 mt-3 flex items-center justify-between text-[9px] text-amber-200/40 tracking-widest">
+                    <span>•••• FIADO</span>
+                    <span className="text-[#FF9F0A] font-medium">CRÉDITO</span>
                   </div>
                 </div>
               </div>
@@ -365,7 +414,7 @@ export default async function DashboardPage({ searchParams }: { searchParams?: {
 
 function Metric({ label, value, note, accent }: { label: string; value: string; note: string; accent?: string }) {
   return (
-    <div className="bg-[#0B0B0B] p-5">
+    <div className="bg-white/[0.035] backdrop-blur-2xl p-5">
       <p className="text-[11px] uppercase tracking-[0.14em] text-[#737373]">{label}</p>
       <p className="text-[22px] leading-none font-semibold tracking-[-0.02em] mt-3 tabular-nums" style={{ color: accent || "#F5F5F5" }}>{value}</p>
       <p className="text-[12px] text-[#525252] mt-2 truncate">{note}</p>

@@ -23,7 +23,7 @@ function DeleteUserButton({ id }: { id: string }) {
     <form action={action} onSubmit={(e) => { if (!confirm("¿Eliminar este usuario?")) e.preventDefault() }} className="inline-flex flex-col items-end gap-1">
       <input type="hidden" name="id" value={id} />
       <Button type="submit" variant="ghost" className="h-8 px-2 text-xs text-red-400 hover:text-red-300 hover:bg-red-500/10">Eliminar</Button>
-      {state?.error && <span className="text-[11px] text-[#FF00B8]">{state.error}</span>}
+      {state?.error && <span className="text-[11px] text-[#0A84FF]">{state.error}</span>}
       {state?.ok && <span className="text-[11px] text-emerald-400">{state.deactivated ? "Desactivado (con historial)" : "Eliminado"}</span>}
     </form>
   )
@@ -41,10 +41,10 @@ export default function ConfigForm({ cfg, users }: { cfg: Record<string, string>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card className="border-white/10 bg-[#0A0A0A]">
+        <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
           <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Negocio</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            {cfgState?.error && <p className="text-sm text-[#FF00B8]">{cfgState.error}</p>}
+            {cfgState?.error && <p className="text-sm text-[#0A84FF]">{cfgState.error}</p>}
             {cfgState?.ok && <p className="text-sm text-emerald-400">Configuración guardada.</p>}
             <form action={cfgAction} className="space-y-3">
               <div><Label>Nombre del negocio</Label><Input name="business_name" defaultValue={cfg.business_name || "Mi Tienda"} /></div>
@@ -56,10 +56,10 @@ export default function ConfigForm({ cfg, users }: { cfg: Record<string, string>
           </CardContent>
         </Card>
 
-        <Card className="border-white/10 bg-[#0A0A0A]">
+        <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
           <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Nuevo usuario</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            {userState?.error && <p className="text-sm text-[#FF00B8]">{userState.error}</p>}
+            {userState?.error && <p className="text-sm text-[#0A84FF]">{userState.error}</p>}
             {userState?.ok && <p className="text-sm text-emerald-400">Usuario creado.</p>}
             <form action={userAction} className="space-y-3">
               <div><Label>Nombre</Label><Input name="name" required /></div>
@@ -77,7 +77,7 @@ export default function ConfigForm({ cfg, users }: { cfg: Record<string, string>
         </Card>
       </div>
 
-      <Card className="border-white/10 bg-[#0A0A0A]">
+      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Usuarios</CardTitle></CardHeader>
         <CardContent className="overflow-x-auto">
           <DeleteFeedback />
@@ -88,7 +88,7 @@ export default function ConfigForm({ cfg, users }: { cfg: Record<string, string>
                 <tr key={u.id}>
                   <td className="py-2 pr-4 text-[#F5F5F5]">{u.name}</td>
                   <td className="py-2 pr-4 text-[#A3A3A3]">{u.email}</td>
-                  <td className="py-2 pr-4"><span className={`text-xs ${u.role === "ADMIN" ? "text-[#FF00B8]" : "text-[#A3A3A3]"}`}>{u.role === "ADMIN" ? "Administrador" : "Operador"}</span></td>
+                  <td className="py-2 pr-4"><span className={`text-xs ${u.role === "ADMIN" ? "text-[#0A84FF]" : "text-[#A3A3A3]"}`}>{u.role === "ADMIN" ? "Administrador" : "Operador"}</span></td>
                   <td className="py-2 pr-4 text-[#A3A3A3]">{u.active ? "Activo" : "Inactivo"}</td>
                   <td className="py-2 text-right"><DeleteUserButton id={u.id} /></td>
                 </tr>

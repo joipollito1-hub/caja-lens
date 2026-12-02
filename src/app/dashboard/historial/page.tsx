@@ -38,7 +38,7 @@ export default async function HistorialPage() {
 
       <div className="rounded-lg border border-white/10 overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-[#0A0A0A] border-b border-white/5 text-left text-[#A3A3A3]">
+          <thead className="bg-white/[0.035] backdrop-blur-2xl border-b border-white/5 text-left text-[#A3A3A3]">
             <tr>
               <th className="px-4 py-3 font-medium">Fecha</th>
               <th className="px-4 py-3 font-medium">Estado</th>
@@ -54,12 +54,12 @@ export default async function HistorialPage() {
             {rows.map(({ s, sales, expenses, withdrawals, totalEnd, diff }) => (
               <tr key={s.id} className="hover:bg-white/[0.02]">
                 <td className="px-4 py-3 text-[#F5F5F5] whitespace-nowrap">{fmtDate(s.date, "dd/MM/yyyy")}</td>
-                <td className="px-4 py-3"><span className={`text-xs font-medium ${s.status === "CLOSED" ? "text-emerald-400" : "text-[#FF00B8]"}`}>{s.status === "CLOSED" ? "Cerrado" : "Abierto"}</span></td>
+                <td className="px-4 py-3"><span className={`text-xs font-medium ${s.status === "CLOSED" ? "text-emerald-400" : "text-[#0A84FF]"}`}>{s.status === "CLOSED" ? "Cerrado" : "Abierto"}</span></td>
                 <td className="px-4 py-3 text-right text-[#F5F5F5]">{money(sales)}</td>
                 <td className="px-4 py-3 text-right text-[#A3A3A3]">{money(expenses)}</td>
                 <td className="px-4 py-3 text-right text-[#A3A3A3]">{money(withdrawals)}</td>
                 <td className="px-4 py-3 text-right text-[#F5F5F5] font-medium">{money(totalEnd)}</td>
-                <td className={`px-4 py-3 text-right font-medium ${diff === 0 ? "text-emerald-400" : "text-[#FF00B8]"}`}>{diff > 0 ? "+" : ""}{money(diff)}</td>
+                <td className={`px-4 py-3 text-right font-medium ${diff === 0 ? "text-emerald-400" : "text-[#0A84FF]"}`}>{diff > 0 ? "+" : ""}{money(diff)}</td>
                 <td className="px-4 py-3 text-[#A3A3A3]">{s.closedBy?.name || "—"}</td>
               </tr>
             ))}

@@ -24,7 +24,7 @@ export default async function CierrePage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Mini title="Estado" value={shift?.status === "OPEN" ? "Abierta" : shift?.status === "CLOSED" ? "Cerrada" : "Sin abrir"} accent={shift?.status === "OPEN" ? "#FF00B8" : shift?.status === "CLOSED" ? "#10B981" : undefined} />
+        <Mini title="Estado" value={shift?.status === "OPEN" ? "Abierta" : shift?.status === "CLOSED" ? "Cerrada" : "Sin abrir"} accent={shift?.status === "OPEN" ? "#0A84FF" : shift?.status === "CLOSED" ? "#10B981" : undefined} />
         <Mini title="Fecha del turno" value={shift ? fmtDate(shift.date, "dd/MM/yyyy") : fmtDate(now, "dd/MM/yyyy")} />
         <Mini title="Esperado efectivo" value={money(shift ? expected.expectedCash : 0)} />
         <Mini title="Esperado Yape" value={money(shift ? expected.expectedYape : 0)} />
@@ -32,15 +32,15 @@ export default async function CierrePage() {
       </div>
 
       {shift?.status === "CLOSED" ? (
-        <Card className="border-emerald-500/20 bg-[#0A0A0A]">
+        <Card className="border-emerald-500/20 bg-white/[0.035] backdrop-blur-2xl">
           <CardHeader><CardTitle className="text-base text-emerald-400">Caja cerrada</CardTitle></CardHeader>
           <CardContent className="grid gap-3 sm:grid-cols-2 text-sm">
             <Row label="Efectivo real" value={money(Number(shift.realCashBalance))} />
             <Row label="Yape real" value={money(Number(shift.realYapeBalance))} />
-            <Row label="Diferencia efectivo" value={money(Number(shift.cashDifference))} accent={Number(shift.cashDifference) !== 0 ? "#FF00B8" : "#10B981"} />
-            <Row label="Diferencia Yape" value={money(Number(shift.yapeDifference))} accent={Number(shift.yapeDifference) !== 0 ? "#FF00B8" : "#10B981"} />
+            <Row label="Diferencia efectivo" value={money(Number(shift.cashDifference))} accent={Number(shift.cashDifference) !== 0 ? "#0A84FF" : "#10B981"} />
+            <Row label="Diferencia Yape" value={money(Number(shift.yapeDifference))} accent={Number(shift.yapeDifference) !== 0 ? "#0A84FF" : "#10B981"} />
             <Row label="Por cobrar real" value={money(Number((shift as any).realReceivableBalance ?? 0))} />
-            <Row label="Diferencia por cobrar" value={money(Number((shift as any).receivableDifference ?? 0))} accent={Number((shift as any).receivableDifference ?? 0) !== 0 ? "#FF00B8" : "#10B981"} />
+            <Row label="Diferencia por cobrar" value={money(Number((shift as any).receivableDifference ?? 0))} accent={Number((shift as any).receivableDifference ?? 0) !== 0 ? "#0A84FF" : "#10B981"} />
             <div className="sm:col-span-2 text-[#A3A3A3]">Notas: {shift.notes || "—"}</div>
           </CardContent>
         </Card>
@@ -53,7 +53,7 @@ export default async function CierrePage() {
 
 function Mini({ title, value, accent }: { title: string; value: string; accent?: string }) {
   return (
-    <Card className="border-white/10 bg-[#0A0A0A]"><CardContent className="p-4"><p className="text-xs text-[#A3A3A3]">{title}</p><p className="text-lg font-bold mt-1" style={{ color: accent || "#F5F5F5" }}>{value}</p></CardContent></Card>
+    <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl"><CardContent className="p-4"><p className="text-xs text-[#A3A3A3]">{title}</p><p className="text-lg font-bold mt-1" style={{ color: accent || "#F5F5F5" }}>{value}</p></CardContent></Card>
   )
 }
 function Row({ label, value, accent }: { label: string; value: string; accent?: string }) {

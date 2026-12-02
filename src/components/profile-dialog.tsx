@@ -96,7 +96,7 @@ export function ProfileDialog({ open, onOpenChange, user }: { open: boolean; onO
             type="button"
             disabled={pending}
             onClick={() => inputRef.current?.click()}
-            className="flex-1 h-10 rounded-xl bg-[#FF00B8] text-white text-[13px] font-medium hover:brightness-110 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
+            className="flex-1 h-10 rounded-xl bg-[#0A84FF] text-white text-[13px] font-medium hover:brightness-110 transition disabled:opacity-50 inline-flex items-center justify-center gap-2"
           >
             <Camera className="h-4 w-4" /> Subir imagen
           </button>

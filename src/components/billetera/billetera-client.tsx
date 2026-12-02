@@ -283,7 +283,7 @@ export function BilleteraClient({
       {/* 3 Tarjetas principales estilo Apple Wallet / Aura Bank */}
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Deuda Principal - Metal Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-2xl flex flex-col justify-between">
+        <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-2xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-medium uppercase tracking-widest text-[#A1A1AA] flex items-center gap-1.5">
@@ -318,7 +318,7 @@ export function BilleteraClient({
         </div>
 
         {/* Deuda en Crédito - Gradient Wallet Card */}
-        <div className="relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-5 shadow-2xl flex flex-col justify-between">
+        <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-5 shadow-2xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-medium uppercase tracking-widest text-amber-300/80 flex items-center gap-1.5">
@@ -343,14 +343,17 @@ export function BilleteraClient({
           </div>
         </div>
 
-        {/* Fórmula rápida de ganancia */}
-        <Card className="p-0">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-[13px] font-medium text-[#A1A1AA] flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-[#30D158]" /> Fórmula Rápida de Ganancia (Mes)
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2.5 text-[12px]">
+        {/* Fórmula rápida de ganancia - Emerald Metal Card */}
+        <div className="wallet-smoke wallet-smoke-green wallet-card-hover relative overflow-hidden rounded-2xl border border-emerald-400/20 bg-gradient-to-br from-[#10241B] via-[#0F1714] to-[#080B0A] p-5 shadow-2xl flex flex-col justify-between">
+          <div className="relative z-10 pb-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-medium uppercase tracking-widest text-emerald-300/80 flex items-center gap-1.5">
+                <Calculator className="w-3.5 h-3.5 text-[#30D158]" /> Fórmula Ganancia (Mes)
+              </span>
+              <span className="text-[10px] text-emerald-200/40 tracking-widest">•••• NETO</span>
+            </div>
+          </div>
+          <div className="relative z-10 space-y-2.5 text-[12px]">
             <div className="flex justify-between">
               <span className="text-[#A3A3A3]">Ventas del mes:</span>
               <span className="text-emerald-400 font-medium tabular-nums">{fmtMoney(monthStats.income)}</span>
@@ -361,7 +364,7 @@ export function BilleteraClient({
             </div>
             <div className="flex justify-between border-t border-white/[0.06] pt-1.5">
               <span className="text-[#E5E5E5] font-medium">= Ganancia del negocio:</span>
-              <span className={`font-semibold tabular-nums ${monthStoreProfit >= 0 ? "text-emerald-400" : "text-[#FF00B8]"}`}>
+              <span className={`font-semibold tabular-nums ${monthStoreProfit >= 0 ? "text-emerald-400" : "text-[#0A84FF]"}`}>
                 {fmtMoney(monthStoreProfit)}
               </span>
             </div>
@@ -388,15 +391,15 @@ export function BilleteraClient({
               </div>
               <div className="flex justify-between text-[11px] text-[#A3A3A3]">
                 <span>Deuda quedaría en: <strong className="text-white tabular-nums">{fmtMoney(Math.max(0, summary.currentCashDebt - simVal))}</strong></span>
-                <span>Caja subiría a: <strong className="text-emerald-400 tabular-nums">{fmtMoney(accounts.total + simVal)}</strong></span>
+                <span>Caja subiría a: <strong className="text-[#30D158] tabular-nums">{fmtMoney(accounts.total + simVal)}</strong></span>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Acciones de Mi Billetera */}
-      <Card className="bg-[#0B0B0B] border-white/[0.08]">
+      <Card className="bg-white/[0.035] backdrop-blur-2xl border-white/[0.08]">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant={tab === "pay" ? "default" : "outline"} onClick={() => setTab("pay")} className="text-xs">
@@ -536,7 +539,7 @@ export function BilleteraClient({
 
       {/* Reclasificar retiros + Gastos de la tienda */}
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card className="bg-[#0B0B0B]">
+        <Card className="bg-white/[0.035] backdrop-blur-2xl">
           <CardHeader className="pb-2">
             <CardTitle className="text-[13px] font-medium text-[#A3A3A3]">
               Retiros &ldquo;Uso personal&rdquo; en la app ({withdrawals.length})
@@ -578,11 +581,11 @@ export function BilleteraClient({
           </CardContent>
         </Card>
 
-        <Card className="bg-[#0B0B0B]">
+        <Card className="bg-white/[0.035] backdrop-blur-2xl">
           <CardHeader className="pb-2 flex flex-row items-center justify-between">
             <div>
               <CardTitle className="text-[13px] font-medium text-[#A3A3A3] flex items-center gap-2">
-                <Store className="w-4 h-4 text-[#FF00B8]" /> Gastos de la Tienda registrados
+                <Store className="w-4 h-4 text-[#0A84FF]" /> Gastos de la Tienda registrados
               </CardTitle>
               <p className="text-[11px] text-[#737373]">Luz, internet, servicios y compras del negocio</p>
             </div>
@@ -607,7 +610,7 @@ export function BilleteraClient({
       </div>
 
       {/* Historial de Mi Billetera */}
-      <Card className="bg-[#0B0B0B]">
+      <Card className="bg-white/[0.035] backdrop-blur-2xl">
         <CardHeader className="pb-2">
           <CardTitle className="text-[13px] font-medium text-[#A3A3A3] flex items-center gap-2">
             <History className="w-4 h-4" /> Registro de movimientos en Mi Billetera ({entries.length})

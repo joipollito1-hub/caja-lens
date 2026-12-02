@@ -28,7 +28,7 @@ export default async function PerfilPage() {
       </div>
 
       {/* Discord-style card */}
-      <div className="rounded-2xl border border-white/10 bg-[#0A0A0A] overflow-hidden shadow-xl">
+      <div className="rounded-2xl border border-white/10 bg-white/[0.035] backdrop-blur-2xl overflow-hidden shadow-xl">
         <div className="h-36 relative bg-[#111]" style={safeBannerUrl ? { backgroundImage: `url("${safeBannerUrl}")`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
           {!safeBannerUrl && <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,0,184,0.35),transparent_50%),linear-gradient(135deg,#1a0a14,#0a0a0a_60%)]" />}
         </div>
@@ -39,10 +39,10 @@ export default async function PerfilPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={user.avatarUrl} alt={user.name} className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-[#FF00B8]/20 text-[#FF00B8] text-2xl font-black">{initials}</div>
+                <div className="w-full h-full flex items-center justify-center bg-[#0A84FF]/20 text-[#0A84FF] text-2xl font-black">{initials}</div>
               )}
             </div>
-            <span className={`mb-2 inline-flex rounded-full px-3 py-1 text-xs font-medium border ${user.role === "ADMIN" ? "border-[#FF00B8]/40 text-[#FF00B8] bg-[#FF00B8]/10" : "border-white/10 text-[#A3A3A3] bg-white/5"}`}>
+            <span className={`mb-2 inline-flex rounded-full px-3 py-1 text-xs font-medium border ${user.role === "ADMIN" ? "border-[#0A84FF]/40 text-[#0A84FF] bg-[#0A84FF]/10" : "border-white/10 text-[#A3A3A3] bg-white/5"}`}>
               {user.role === "ADMIN" ? "Administrador" : "Operador"}
             </span>
           </div>
@@ -55,7 +55,7 @@ export default async function PerfilPage() {
         </div>
       </div>
 
-      <Card className="border-white/10 bg-[#0A0A0A]">
+      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Editar perfil</CardTitle></CardHeader>
         <CardContent>
           <ProfileForm user={{ name: user.name, bio: user.bio, avatarUrl: user.avatarUrl, bannerUrl: user.bannerUrl }} />

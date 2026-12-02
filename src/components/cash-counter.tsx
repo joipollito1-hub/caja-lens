@@ -49,10 +49,10 @@ export function CashCounter({
   }
 
   return (
-    <Card className="border-white/10 bg-[#0A0A0A]">
+    <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
       <CardHeader className="flex flex-row items-center justify-between gap-2 pb-3">
         <div className="flex items-center gap-2">
-          <Calculator className="h-4 w-4 text-[#FF00B8]" />
+          <Calculator className="h-4 w-4 text-[#0A84FF]" />
           <div>
             <CardTitle className="text-base text-[#F5F5F5]">Conteo rápido de efectivo</CardTitle>
             <p className="text-xs text-[#A3A3A3]">Calcula billetes, monedas y sobras sin guardar nada automáticamente.</p>
@@ -122,7 +122,7 @@ export function CashCounter({
               />
             </div>
 
-            <div className="rounded-lg border border-[#FF00B8]/25 bg-[#FF00B8]/[0.06] p-3 flex items-center justify-between gap-3">
+            <div className="rounded-lg border border-[#0A84FF]/25 bg-[#0A84FF]/[0.06] p-3 flex items-center justify-between gap-3">
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-[#A3A3A3]">Total contado</p>
                 <p className="text-xl font-bold text-[#F5F5F5] tabular-nums">{money(total)}</p>

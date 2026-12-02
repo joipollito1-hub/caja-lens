@@ -79,14 +79,14 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
           <p className="text-[#A3A3A3] text-sm">Dashboard diario: ventas, gastos, retiros, apertura, cierre y movimientos.</p>
         </div>
         <form className="flex gap-2 items-center">
-          <input type="date" name="date" defaultValue={selectedStr} className="h-10 rounded-md border border-white/10 bg-black/20 px-3 text-sm outline-none focus:border-[#FF00B8]/50" />
-          <button className="h-10 px-4 rounded-md bg-[#FF00B8] text-white text-sm font-medium hover:bg-[#ff1ac3]">Ver día</button>
+          <input type="date" name="date" defaultValue={selectedStr} className="h-10 rounded-md border border-white/10 bg-black/20 px-3 text-sm outline-none focus:border-[#0A84FF]/50" />
+          <button className="h-10 px-4 rounded-md bg-[#0A84FF] text-white text-sm font-medium hover:bg-[#ff1ac3]">Ver día</button>
         </form>
       </div>
 
       <div className="rounded-lg border border-white/10 overflow-x-auto">
         <table className="w-full text-sm min-w-[980px]">
-          <thead className="bg-[#0A0A0A] border-b border-white/5 text-left text-[#A3A3A3]">
+          <thead className="bg-white/[0.035] backdrop-blur-2xl border-b border-white/5 text-left text-[#A3A3A3]">
             <tr>
               <th className="px-3 py-3 font-medium">Fecha</th>
               <th className="px-3 py-3 font-medium">Estado</th>
@@ -104,9 +104,9 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
             {dayRows.map((r) => {
               const active = r.key === selectedStr
               return (
-                <tr key={r.shift.id} className={`hover:bg-white/[0.02] ${active ? "bg-[#FF00B8]/[0.06]" : ""}`}>
-                  <td className="px-3 py-3"><Link href={`/dashboard/diario?date=${r.key}`} className={`font-medium hover:underline ${active ? "text-[#FF00B8]" : "text-[#F5F5F5]"}`}>{fmtDate(r.shift.date, "dd/MM/yyyy")}</Link></td>
-                  <td className="px-3 py-3"><span className={`text-xs font-medium ${r.shift.status === "CLOSED" ? "text-emerald-400" : "text-[#FF00B8]"}`}>{r.shift.status === "CLOSED" ? "Cerrado" : "Abierto"}</span></td>
+                <tr key={r.shift.id} className={`hover:bg-white/[0.02] ${active ? "bg-[#0A84FF]/[0.06]" : ""}`}>
+                  <td className="px-3 py-3"><Link href={`/dashboard/diario?date=${r.key}`} className={`font-medium hover:underline ${active ? "text-[#0A84FF]" : "text-[#F5F5F5]"}`}>{fmtDate(r.shift.date, "dd/MM/yyyy")}</Link></td>
+                  <td className="px-3 py-3"><span className={`text-xs font-medium ${r.shift.status === "CLOSED" ? "text-emerald-400" : "text-[#0A84FF]"}`}>{r.shift.status === "CLOSED" ? "Cerrado" : "Abierto"}</span></td>
                   <td className="px-3 py-3 text-right text-[#A3A3A3]">{money(Number(r.shift.openingCashBalance))}</td>
                   <td className="px-3 py-3 text-right text-[#F5F5F5]">{money(r.salesCash)}</td>
                   <td className="px-3 py-3 text-right text-[#F5F5F5]">{money(r.salesYape)}</td>
@@ -114,7 +114,7 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
                   <td className="px-3 py-3 text-right text-red-400/90">{money(r.expenses)}</td>
                   <td className="px-3 py-3 text-right text-amber-400/90">{money(r.withdrawals)}</td>
                   <td className={`px-3 py-3 text-right font-medium ${r.net >= 0 ? "text-emerald-400" : "text-red-400"}`}>{money(r.net)}</td>
-                  <td className={`px-3 py-3 text-right font-medium ${r.diff === 0 ? "text-emerald-400" : "text-[#FF00B8]"}`}>{r.shift.status === "CLOSED" ? `${r.diff > 0 ? "+" : ""}${money(r.diff)}` : "—"}</td>
+                  <td className={`px-3 py-3 text-right font-medium ${r.diff === 0 ? "text-emerald-400" : "text-[#0A84FF]"}`}>{r.shift.status === "CLOSED" ? `${r.diff > 0 ? "+" : ""}${money(r.diff)}` : "—"}</td>
                 </tr>
               )
             })}
@@ -125,9 +125,9 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
 
       <div className="pt-2 border-t border-white/5">
         <div className="flex items-center gap-2 mb-4">
-          <CalendarDays className="h-5 w-5 text-[#FF00B8]" />
+          <CalendarDays className="h-5 w-5 text-[#0A84FF]" />
           <h2 className="text-lg font-semibold text-[#F5F5F5]">Dashboard del día · {fmtDate(selectedDay, "dd/MM/yyyy")}</h2>
-          <span className={`text-xs px-2 py-0.5 rounded-full border ${selectedShift?.status === "OPEN" ? "border-[#FF00B8]/40 text-[#FF00B8]" : selectedShift?.status === "CLOSED" ? "border-emerald-500/40 text-emerald-400" : "border-white/10 text-[#A3A3A3]"}`}>
+          <span className={`text-xs px-2 py-0.5 rounded-full border ${selectedShift?.status === "OPEN" ? "border-[#0A84FF]/40 text-[#0A84FF]" : selectedShift?.status === "CLOSED" ? "border-emerald-500/40 text-emerald-400" : "border-white/10 text-[#A3A3A3]"}`}>
             {selectedShift?.status === "OPEN" ? "Abierto" : selectedShift?.status === "CLOSED" ? "Cerrado" : "Sin registro"}
           </span>
         </div>
@@ -150,16 +150,16 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
           <Kpi title="Flujo neto" value={money(selNet)} subtitle="Ingresos - gastos operativos" icon={<ShieldCheck className="h-5 w-5 text-emerald-400" />} />
           <Kpi title="Apertura efectivo" value={money(Number(selectedShift?.openingCashBalance ?? 0))} subtitle="Saldo inicial declarado" icon={<Banknote className="h-5 w-5 text-[#F5F5F5]" />} />
           <Kpi title="Apertura Yape" value={money(Number(selectedShift?.openingYapeBalance ?? 0))} subtitle="Saldo inicial Yape" icon={<Smartphone className="h-5 w-5 text-[#F5F5F5]" />} />
-          <Kpi title="Esperado efec. / Yape" value={`${money(Number(selectedShift?.expectedCashBalance ?? 0))}`} subtitle={`Yape: ${money(Number(selectedShift?.expectedYapeBalance ?? 0))}`} icon={<Wallet className="h-5 w-5 text-[#FF00B8]" />} />
-          <Kpi title="Diferencia cierre" value={selectedShift?.status === "CLOSED" ? money(diffTotal) : "—"} subtitle={selectedShift?.status === "CLOSED" ? "Real - esperado" : "Aún sin cerrar"} icon={<AlertTriangle className={`h-5 w-5 ${diffTotal === 0 ? "text-emerald-400" : "text-[#FF00B8]"}`} />} />
+          <Kpi title="Esperado efec. / Yape" value={`${money(Number(selectedShift?.expectedCashBalance ?? 0))}`} subtitle={`Yape: ${money(Number(selectedShift?.expectedYapeBalance ?? 0))}`} icon={<Wallet className="h-5 w-5 text-[#0A84FF]" />} />
+          <Kpi title="Diferencia cierre" value={selectedShift?.status === "CLOSED" ? money(diffTotal) : "—"} subtitle={selectedShift?.status === "CLOSED" ? "Real - esperado" : "Aún sin cerrar"} icon={<AlertTriangle className={`h-5 w-5 ${diffTotal === 0 ? "text-emerald-400" : "text-[#0A84FF]"}`} />} />
         </div>
 
         <div className="grid gap-6 xl:grid-cols-3 mt-6">
-          <Card className="xl:col-span-2 border-white/10 bg-[#0A0A0A]">
+          <Card className="xl:col-span-2 border-white/10 bg-white/[0.035] backdrop-blur-2xl">
             <CardHeader><CardTitle className="text-[#F5F5F5] text-base">Flujo del día</CardTitle></CardHeader>
             <CardContent><FlowChart data={flowSeries} /></CardContent>
           </Card>
-          <Card className="border-white/10 bg-[#0A0A0A]">
+          <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
             <CardHeader><CardTitle className="text-[#F5F5F5] text-base">Ventas por método</CardTitle></CardHeader>
             <CardContent>
               <Donut data={[{ name: "Efectivo", value: sel.salesCash }, { name: "Yape", value: sel.salesYape }].filter(d => d.value > 0)} />
@@ -172,7 +172,7 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
         </div>
 
         <div className="grid gap-6 xl:grid-cols-2 mt-6">
-          <Card className="border-white/10 bg-[#0A0A0A]">
+          <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
             <CardHeader><CardTitle className="text-[#F5F5F5] text-base">Gastos y retiros por categoría</CardTitle></CardHeader>
             <CardContent>
               {expenseByCat.length ? (
@@ -188,7 +188,7 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
             </CardContent>
           </Card>
 
-          <Card className="border-white/10 bg-[#0A0A0A]">
+          <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
             <CardHeader><CardTitle className="text-[#F5F5F5] text-base">Detalle de caja</CardTitle></CardHeader>
             <CardContent className="space-y-2 text-sm">
               <Row label="Estado" value={selectedShift?.status === "OPEN" ? "Abierta" : selectedShift?.status === "CLOSED" ? "Cerrada" : "Sin registro"} />
@@ -198,8 +198,8 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
               <Row label="Esperado Yape" value={money(Number(selectedShift?.expectedYapeBalance ?? 0))} />
               <Row label="Real efectivo" value={selectedShift?.realCashBalance != null ? money(Number(selectedShift.realCashBalance)) : "—"} />
               <Row label="Real Yape" value={selectedShift?.realYapeBalance != null ? money(Number(selectedShift.realYapeBalance)) : "—"} />
-              <Row label="Diferencia efectivo" value={selectedShift?.cashDifference != null ? money(Number(selectedShift.cashDifference)) : "—"} accent={selectedShift?.cashDifference != null ? (Number(selectedShift.cashDifference) === 0 ? "#10B981" : "#FF00B8") : undefined} />
-              <Row label="Diferencia Yape" value={selectedShift?.yapeDifference != null ? money(Number(selectedShift.yapeDifference)) : "—"} accent={selectedShift?.yapeDifference != null ? (Number(selectedShift.yapeDifference) === 0 ? "#10B981" : "#FF00B8") : undefined} />
+              <Row label="Diferencia efectivo" value={selectedShift?.cashDifference != null ? money(Number(selectedShift.cashDifference)) : "—"} accent={selectedShift?.cashDifference != null ? (Number(selectedShift.cashDifference) === 0 ? "#10B981" : "#0A84FF") : undefined} />
+              <Row label="Diferencia Yape" value={selectedShift?.yapeDifference != null ? money(Number(selectedShift.yapeDifference)) : "—"} accent={selectedShift?.yapeDifference != null ? (Number(selectedShift.yapeDifference) === 0 ? "#10B981" : "#0A84FF") : undefined} />
               <div className="text-[#A3A3A3] border-t border-white/5 pt-2 mt-1">Notas: {selectedShift?.notes || "—"}</div>
             </CardContent>
           </Card>
@@ -207,7 +207,7 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
 
         <div className="rounded-lg border border-white/10 overflow-x-auto mt-6">
           <table className="w-full text-sm min-w-[860px]">
-            <thead className="bg-[#0A0A0A] border-b border-white/5 text-left text-[#A3A3A3]">
+            <thead className="bg-white/[0.035] backdrop-blur-2xl border-b border-white/5 text-left text-[#A3A3A3]">
               <tr>
                 <th className="px-4 py-3 font-medium">Hora</th>
                 <th className="px-4 py-3 font-medium">Tipo</th>
@@ -244,12 +244,12 @@ export default async function DiarioPage({ searchParams }: { searchParams: { dat
 
 function Kpi({ title, value, subtitle, icon, highlight }: { title: string; value: string; subtitle: string; icon: React.ReactNode; highlight?: boolean }) {
   return (
-    <Card className={`border-white/10 bg-[#0A0A0A] ${highlight ? "shadow-[0_0_0_1px_rgba(255,0,184,0.25)]" : ""}`}>
+    <Card className={`border-white/10 bg-white/[0.035] backdrop-blur-2xl ${highlight ? "shadow-[0_0_0_1px_rgba(255,0,184,0.25)]" : ""}`}>
       <CardContent className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs text-[#A3A3A3]">{title}</p>
-            <p className={`text-xl font-bold mt-1 ${highlight ? "text-[#FF00B8]" : "text-[#F5F5F5]"}`}>{value}</p>
+            <p className={`text-xl font-bold mt-1 ${highlight ? "text-[#0A84FF]" : "text-[#F5F5F5]"}`}>{value}</p>
             <p className="text-xs text-[#A3A3A3] mt-1 truncate">{subtitle}</p>
           </div>
           <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center shrink-0">{icon}</div>

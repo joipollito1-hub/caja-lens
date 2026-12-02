@@ -18,7 +18,7 @@ function Submit() {
 
 function diffLabel(diff: number) {
   if (Math.abs(diff) < 0.005) return { text: "Coincide", color: "#10B981" }
-  if (diff < 0) return { text: `Falta ${money(Math.abs(diff))}`, color: "#FF00B8" }
+  if (diff < 0) return { text: `Falta ${money(Math.abs(diff))}`, color: "#0A84FF" }
   return { text: `Sobra ${money(diff)}`, color: "#F59E0B" }
 }
 
@@ -29,7 +29,7 @@ export default function CierreForm({ expectedCash, expectedYape, expectedReceiva
   const [rec, setRec] = useState<number | "">(Number(expectedReceivable.toFixed(2)))
 
   if (!hasShift) {
-    return <Card className="border-white/10 bg-[#0A0A0A]"><CardContent className="p-6 text-sm text-[#A3A3A3]">No hay caja abierta. Abre una caja en <span className="text-[#FF00B8]">Registro diario</span>.</CardContent></Card>
+    return <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl"><CardContent className="p-6 text-sm text-[#A3A3A3]">No hay caja abierta. Abre una caja en <span className="text-[#0A84FF]">Registro diario</span>.</CardContent></Card>
   }
 
   const cashN = cash === "" ? 0 : Number(cash)
@@ -44,13 +44,13 @@ export default function CierreForm({ expectedCash, expectedYape, expectedReceiva
   const hasDiff = Math.abs(dc) >= 0.005 || Math.abs(dy) >= 0.005 || Math.abs(dr) >= 0.005
 
   return (
-    <Card className="border-white/10 bg-[#0A0A0A]">
+    <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
       <CardHeader>
         <CardTitle className="text-base text-[#F5F5F5]">Cierre de caja - conteo real</CardTitle>
         <p className="text-xs text-[#A3A3A3]">Cuenta lo que hay físicamente y lo que aparece en Yape/por cobrar. La app compara con lo esperado.</p>
       </CardHeader>
       <CardContent className="space-y-4">
-        {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+        {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
         {state?.ok && (
           <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400 space-y-1">
             <p className="font-medium">Caja cerrada correctamente.</p>

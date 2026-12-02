@@ -8,7 +8,7 @@ const Alert = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEleme
       role="alert"
       className={cn(
         "relative w-full rounded-lg border p-4 text-sm",
-        variant === "destructive" ? "border-[#FF00B8]/40 bg-[#FF00B8]/10 text-[#F5F5F5]" : "border-white/10 bg-[#0A0A0A] text-[#F5F5F5]",
+        variant === "destructive" ? "border-[#0A84FF]/40 bg-[#0A84FF]/10 text-[#F5F5F5]" : "border-white/10 bg-white/[0.035] backdrop-blur-2xl text-[#F5F5F5]",
         className
       )}
       {...props}

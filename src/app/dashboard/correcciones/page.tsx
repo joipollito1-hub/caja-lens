@@ -53,26 +53,26 @@ export default async function CorreccionesPage() {
           <AlertTriangle className="h-4 w-4 text-amber-400 mt-0.5 shrink-0" />
           <p className="text-[#D4D4D4]">Caja <span className="text-[#F5F5F5] font-medium">cerrada</span>: la historia no se toca. Usa un ajuste auditado.</p>
         </div>
-        <div className="rounded-xl border border-white/[0.08] bg-[#0A0A0A] p-4 flex gap-3">
+        <div className="rounded-xl border border-white/[0.08] bg-white/[0.035] backdrop-blur-2xl p-4 flex gap-3">
           <AlertTriangle className="h-4 w-4 text-[#737373] mt-0.5 shrink-0" />
           <p className="text-[#D4D4D4]">Si el error fue al <span className="text-[#F5F5F5] font-medium">abrir caja</span>, corrige la apertura: recalcula todo.</p>
         </div>
       </div>
 
       {!shift && (
-        <Card className="border-white/10 bg-[#0A0A0A]">
+        <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
           <CardContent className="p-6 text-sm text-[#A3A3A3]">
-            No hay caja registrada. Abre el día en <span className="text-[#FF00B8]">Registro diario</span> y vuelve aquí.
+            No hay caja registrada. Abre el día en <span className="text-[#0A84FF]">Registro diario</span> y vuelve aquí.
           </CardContent>
         </Card>
       )}
 
       {shift && (
-        <Card className="border-white/10 bg-[#0A0A0A]">
+        <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base text-[#F5F5F5]">
               Caja del {fmtDate(shift.date, "dd/MM/yyyy")}
-              <span className={`ml-3 text-xs px-2 py-0.5 rounded-full border ${isOpen ? "border-[#FF00B8]/40 text-[#FF00B8]" : "border-emerald-500/40 text-emerald-400"}`}>
+              <span className={`ml-3 text-xs px-2 py-0.5 rounded-full border ${isOpen ? "border-[#0A84FF]/40 text-[#0A84FF]" : "border-emerald-500/40 text-emerald-400"}`}>
                 {isOpen ? "Abierta" : "Cerrada"}
               </span>
             </CardTitle>
@@ -107,7 +107,7 @@ export default async function CorreccionesPage() {
         </Card>
       )}
 
-      <Card className="border-white/10 bg-[#0A0A0A]">
+      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Ajuste auditado</CardTitle></CardHeader>
         <CardContent>
           <p className="text-sm text-[#A3A3A3] mb-4">
@@ -121,7 +121,7 @@ export default async function CorreccionesPage() {
       {shift && (
         <div className="rounded-lg border border-white/10 overflow-x-auto">
           <table className="w-full text-sm min-w-[1000px]">
-            <thead className="bg-[#0A0A0A] border-b border-white/5 text-left text-[#A3A3A3]">
+            <thead className="bg-white/[0.035] backdrop-blur-2xl border-b border-white/5 text-left text-[#A3A3A3]">
               <tr>
                 <th className="px-4 py-3 font-medium">Hora</th>
                 <th className="px-4 py-3 font-medium">Tipo</th>
@@ -150,7 +150,7 @@ export default async function CorreccionesPage() {
                     </td>
                     <td className={`px-4 py-3 text-right font-medium tabular-nums ${neg ? "text-red-400" : "text-emerald-400"}`}>{neg ? "-" : "+"}{money(Math.abs(Number(m.amount)))}</td>
                     <td className="px-4 py-3">
-                      <span className={`text-xs ${m.status === "VALID" ? "text-emerald-400" : m.status === "VOIDED" ? "text-[#FF00B8]" : "text-amber-400"}`}>
+                      <span className={`text-xs ${m.status === "VALID" ? "text-emerald-400" : m.status === "VOIDED" ? "text-[#0A84FF]" : "text-amber-400"}`}>
                         {m.status === "VALID" ? "Válido" : m.status === "VOIDED" ? "Anulado" : "Corregido"}
                       </span>
                     </td>

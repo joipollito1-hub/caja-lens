@@ -23,10 +23,10 @@ export default function TransferenciasPage() {
         <h1 className="text-2xl font-bold text-[#F5F5F5]">Transferencias</h1>
         <p className="text-[#A3A3A3] text-sm">Mover dinero entre cuentas no es ingreso ni gasto. Solo cambia dónde está.</p>
       </div>
-      <Card className="border-[#FF00B8]/20 bg-[#0A0A0A]">
-        <CardHeader><CardTitle className="text-base text-[#F5F5F5] flex items-center gap-2"><ArrowRightLeft className="h-4 w-4 text-[#FF00B8]" /> Nueva transferencia</CardTitle></CardHeader>
+      <Card className="border-[#0A84FF]/20 bg-white/[0.035] backdrop-blur-2xl">
+        <CardHeader><CardTitle className="text-base text-[#F5F5F5] flex items-center gap-2"><ArrowRightLeft className="h-4 w-4 text-[#0A84FF]" /> Nueva transferencia</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+          {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
           {state?.ok && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">Transferencia registrada. Saldos actualizados.</div>}
           <form action={action} className="grid gap-4 sm:grid-cols-2">
             <input type="hidden" name="date" value={today} />

@@ -18,7 +18,7 @@ export default function OpenShiftForm({ defaultCash = 0, defaultYape = 0, defaul
   const today = businessDateStr()
   return (
     <form action={action} className="space-y-4 max-w-lg">
-      {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+      {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
       {state?.ok && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">Caja abierta.</div>}
       <input type="hidden" name="date" value={today} />
       <div>

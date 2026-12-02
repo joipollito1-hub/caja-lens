@@ -55,10 +55,10 @@ export default function VentasForm({ openingCash, openingYape, openingReceivable
         onApply={(total) => setCashNow(total)}
       />
 
-      <Card className="border-white/10 bg-[#0A0A0A]">
+      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Cuadre de ventas</CardTitle></CardHeader>
         <CardContent className="space-y-4">
-          {state?.error && <div className="rounded-md border border-[#FF00B8]/30 bg-[#FF00B8]/10 p-3 text-sm text-[#FF00B8]">{state.error}</div>}
+          {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
           {state?.ok && <div className="rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm text-emerald-400">Ventas registradas.</div>}
           {anyNeg && (
             <div className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-400 space-y-1">
@@ -105,9 +105,9 @@ export default function VentasForm({ openingCash, openingYape, openingReceivable
           </form>
 
           <div className="text-xs text-[#A3A3A3] space-y-1">
-            <p><span className="text-[#FF00B8]">■</span> Efectivo/Yape/Por cobrar: pon el total actual que ves. La app resta la base y calcula la venta.</p>
-            <p><span className="text-[#FF00B8]">■</span> Total POS: pon lo que te da el punto de venta para comparar. Si no coincide, se guarda lo calculado.</p>
-            <p><span className="text-[#FF00B8]">■</span> Si registraste gastos antes, la base ya los descontó. Para evitar distorsión, registra gastos <strong>después</strong> de guardar las ventas.</p>
+            <p><span className="text-[#0A84FF]">■</span> Efectivo/Yape/Por cobrar: pon el total actual que ves. La app resta la base y calcula la venta.</p>
+            <p><span className="text-[#0A84FF]">■</span> Total POS: pon lo que te da el punto de venta para comparar. Si no coincide, se guarda lo calculado.</p>
+            <p><span className="text-[#0A84FF]">■</span> Si registraste gastos antes, la base ya los descontó. Para evitar distorsión, registra gastos <strong>después</strong> de guardar las ventas.</p>
           </div>
         </CardContent>
       </Card>
@@ -116,7 +116,7 @@ export default function VentasForm({ openingCash, openingYape, openingReceivable
 }
 
 function Mini({ title, value, sub }: { title: string; value: string; sub?: string }) {
-  return <Card className="border-white/10 bg-[#0A0A0A]"><CardContent className="p-4"><p className="text-xs text-[#A3A3A3]">{title}</p><p className="text-sm font-bold mt-1 text-[#F5F5F5] break-words">{value}</p>{sub && <p className="text-[11px] text-[#737373] mt-1">{sub}</p>}</CardContent></Card>
+  return <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl"><CardContent className="p-4"><p className="text-xs text-[#A3A3A3]">{title}</p><p className="text-sm font-bold mt-1 text-[#F5F5F5] break-words">{value}</p>{sub && <p className="text-[11px] text-[#737373] mt-1">{sub}</p>}</CardContent></Card>
 }
 function Preview({ label, value, accent }: { label: string; value: string; accent?: string }) {
   return <div className="rounded-md bg-white/5 p-3"><p className="text-[#A3A3A3] text-xs">{label}</p><p className="font-semibold mt-1" style={{ color: accent || "#F5F5F5" }}>{value}</p></div>

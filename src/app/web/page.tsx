@@ -517,40 +517,54 @@ export default function WebDashboard() {
             <>
               {/* Aura Bank / Wallet Cards Hero + Mi Billetera */}
               <div className="grid grid-cols-12 gap-4">
-                <div className="col-span-12 lg:col-span-8 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/[0.08] p-5 grid grid-cols-2 gap-4">
-                  <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-4 shadow-xl">
-                    <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
+                <div className="col-span-12 lg:col-span-8 rounded-2xl bg-white/[0.03] backdrop-blur-xl border border-white/[0.08] p-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div className="wallet-smoke wallet-smoke-green wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-4 shadow-xl">
+                    <div className="relative z-10 flex items-center justify-between text-[10px] text-[#A1A1AA]">
                       <span className="font-medium text-white/90">CAJA LENS</span>
                       <span className="text-[#34D399] font-medium">EFECTIVO</span>
                     </div>
-                    <div className="mt-4">
-                      <span className="text-[11px] text-[#A1A1AA] block">Efectivo físico</span>
-                      <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(d.cash)}</span>
+                    <div className="relative z-10 mt-4">
+                      <span className="text-[10px] text-[#A1A1AA] block">Efectivo físico</span>
+                      <span className="text-xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(d.cash)}</span>
                     </div>
-                    <div className="mt-4 flex items-center justify-between text-[10px] text-[#71717A] tracking-widest">
-                      <span>•••• •••• CASH</span>
+                    <div className="relative z-10 mt-3 flex items-center justify-between text-[9px] text-[#71717A] tracking-widest">
+                      <span>•••• CASH</span>
                       <span>ACTIVO</span>
                     </div>
                   </div>
-                  <div className="relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#3B82F6]/25 via-[#151824] to-[#0B0C10] p-4 shadow-xl">
-                    <div className="flex items-center justify-between text-[11px] text-[#A1A1AA]">
+                  <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#3B82F6]/25 via-[#151824] to-[#0B0C10] p-4 shadow-xl">
+                    <div className="relative z-10 flex items-center justify-between text-[10px] text-[#A1A1AA]">
                       <span className="font-medium text-white/90">YAPE DIGITAL</span>
                       <span className="text-[#3B82F6] font-medium">ONLINE</span>
                     </div>
-                    <div className="mt-4">
-                      <span className="text-[11px] text-[#A1A1AA] block">Billetera Yape</span>
-                      <span className="text-2xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(d.yape)}</span>
+                    <div className="relative z-10 mt-4">
+                      <span className="text-[10px] text-[#A1A1AA] block">Billetera Yape</span>
+                      <span className="text-xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(d.yape)}</span>
                     </div>
-                    <div className="mt-4 flex items-center justify-between text-[10px] text-[#71717A] tracking-widest">
-                      <span>•••• •••• YAPE</span>
+                    <div className="relative z-10 mt-3 flex items-center justify-between text-[9px] text-[#71717A] tracking-widest">
+                      <span>•••• YAPE</span>
                       <span>SYNC</span>
+                    </div>
+                  </div>
+                  <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/20 via-[#1B1610] to-[#0B0907] p-4 shadow-xl">
+                    <div className="relative z-10 flex items-center justify-between text-[10px] text-amber-200/80">
+                      <span className="font-medium">POR COBRAR</span>
+                      <span className="text-amber-400 font-medium">FIADO</span>
+                    </div>
+                    <div className="relative z-10 mt-4">
+                      <span className="text-[10px] text-[#A1A1AA] block">Saldo pendiente</span>
+                      <span className="text-xl font-semibold text-amber-400 tabular-nums tracking-tight">{fmtMoney(d.receivable)}</span>
+                    </div>
+                    <div className="relative z-10 mt-3 flex items-center justify-between text-[9px] text-amber-200/40 tracking-widest">
+                      <span>•••• FIADO</span>
+                      <span>CRÉDITO</span>
                     </div>
                   </div>
                 </div>
 
                 {d.wallet ? (
-                  <div className="col-span-12 lg:col-span-4 relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-xl flex flex-col justify-between">
-                    <div className="flex items-center justify-between gap-3">
+                  <div className="wallet-smoke wallet-card-hover col-span-12 lg:col-span-4 relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-xl flex flex-col justify-between">
+                    <div className="relative z-10 flex items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <img
                           src={d.wallet.avatarUrl || "/images/kakaktito.jpg"}
@@ -562,9 +576,9 @@ export default function WebDashboard() {
                           <span className="text-sm font-semibold text-white truncate block">{d.wallet.ownerName}</span>
                         </div>
                       </div>
-                      <span className="text-[10px] text-[#71717A] tracking-widest">•••• WALLET</span>
+                      <span className="text-[10px] text-[#71717A] tracking-widest shrink-0">•••• WALLET</span>
                     </div>
-                    <div className="mt-4 flex items-end justify-between gap-2">
+                    <div className="relative z-10 mt-4 flex items-end justify-between gap-2">
                       <div>
                         <span className="text-[10px] uppercase tracking-wider text-[#A1A1AA] block">Deuda Principal</span>
                         <span className="text-2xl font-semibold text-white tabular-nums">{fmtMoney(d.wallet.currentCashDebt)}</span>
@@ -744,8 +758,8 @@ export default function WebDashboard() {
           ) : (
             <>
               {d.wallet && (
-                <div className="rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-4 shadow-xl">
-                  <div className="flex items-center justify-between gap-3">
+                <div className="wallet-smoke relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-4 shadow-xl">
+                  <div className="relative z-10 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={d.wallet.avatarUrl || "/images/kakaktito.jpg"}
@@ -757,17 +771,33 @@ export default function WebDashboard() {
                         <span className="text-xs font-semibold text-white truncate block">{d.wallet.ownerName}</span>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="text-right shrink-0">
                       <span className="text-[10px] text-[#A1A1AA] block">Deuda Principal</span>
                       <span className="text-base font-semibold text-white tabular-nums">{fmtMoney(d.wallet.currentCashDebt)}</span>
                     </div>
                   </div>
-                  <div className="mt-2.5 pt-2 border-t border-white/[0.08] flex justify-between text-[11px]">
+                  <div className="relative z-10 mt-2.5 pt-2 border-t border-white/[0.08] flex justify-between text-[11px]">
                     <span className="text-[#A1A1AA]">Crédito comparativo:</span>
                     <span className="text-amber-400 font-medium tabular-nums">{fmtMoney(d.wallet.currentCreditDebt)}</span>
                   </div>
                 </div>
               )}
+
+              {/* Tarjetas Wallet móviles (Efectivo + Yape + Por cobrar) */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="wallet-smoke wallet-smoke-green relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-3 shadow-lg min-w-0">
+                  <span className="relative z-10 text-[9px] uppercase tracking-wider text-[#34D399] font-medium block">Efectivo</span>
+                  <span className="relative z-10 mt-1 text-sm font-semibold text-white tabular-nums block truncate">{fmtMoney(d.cash)}</span>
+                </div>
+                <div className="wallet-smoke relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#3B82F6]/25 via-[#151824] to-[#0B0C10] p-3 shadow-lg min-w-0">
+                  <span className="relative z-10 text-[9px] uppercase tracking-wider text-[#3B82F6] font-medium block">Yape</span>
+                  <span className="relative z-10 mt-1 text-sm font-semibold text-white tabular-nums block truncate">{fmtMoney(d.yape)}</span>
+                </div>
+                <div className="wallet-smoke wallet-smoke-amber relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/20 via-[#1B1610] to-[#0B0907] p-3 shadow-lg min-w-0">
+                  <span className="relative z-10 text-[9px] uppercase tracking-wider text-amber-400 font-medium block">Por cobrar</span>
+                  <span className="relative z-10 mt-1 text-sm font-semibold text-amber-400 tabular-nums block truncate">{fmtMoney(d.receivable)}</span>
+                </div>
+              </div>
 
               {/* Top wide card: Capital Total Disponible */}
               <div className="rounded-xl bg-[#141418] border border-white/[0.07] p-4">
