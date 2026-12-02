@@ -17,12 +17,13 @@ export default function GastosPage() {
   const [state, action] = useFormState(createMovement, null)
   const today = businessDateStr()
   return (
-    <div className="space-y-6 max-w-3xl">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#F5F5F5]">Gastos y retiros</h1>
-        <p className="text-[#A3A3A3] text-sm">Registra salidas con la regla correcta: retiro personal no es gasto operativo.</p>
+        <p className="text-[#A3A3A3] text-sm">Registra salidas diferenciando claramente los gastos del negocio de tus retiros personales.</p>
       </div>
-      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
+      <div className="grid gap-5 xl:grid-cols-12 items-start">
+        <Card className="xl:col-span-7 border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardContent className="p-4 text-sm text-[#A3A3A3] border-b border-white/5">
           <span className="text-[#F5F5F5] font-medium">Corte de caja:</span> si quieres sacar plata de la caja para ahorro/pago mensual, registra tipo <span className="text-[#F5F5F5]">Retiro personal</span> o <span className="text-[#F5F5F5]">Gasto del negocio</span> según corresponda, categoría <span className="text-[#0A84FF]">Corte de caja</span>.
         </CardContent>
@@ -62,6 +63,25 @@ export default function GastosPage() {
           </form>
         </CardContent>
       </Card>
+
+      <div className="xl:col-span-5 space-y-4">
+        <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1A202C] via-[#12141A] to-[#08090C] p-5 shadow-xl">
+          <div className="relative z-10">
+            <span className="text-[11px] uppercase tracking-wider text-[#0A84FF] font-medium block">Gasto del negocio (Tienda)</span>
+            <p className="text-sm font-semibold text-white mt-1">Luz, Internet, Alquiler, Mercadería</p>
+            <p className="text-xs text-[#A1A1AA] mt-2">Se descuenta de tu ganancia operativa de la tienda. No suma a tu deuda personal en Mi Billetera.</p>
+          </div>
+        </div>
+
+        <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-5 shadow-xl">
+          <div className="relative z-10">
+            <span className="text-[11px] uppercase tracking-wider text-[#FF9F0A] font-medium block">Retiro personal (Dueño)</span>
+            <p className="text-sm font-semibold text-white mt-1">Plata que coges para ti</p>
+            <p className="text-xs text-[#A1A1AA] mt-2">Sale de Caja y se suma automáticamente a tu deuda en Mi Billetera (excepto cuando haces Corte de caja al cierre).</p>
+          </div>
+        </div>
+      </div>
+      </div>
     </div>
   )
 }

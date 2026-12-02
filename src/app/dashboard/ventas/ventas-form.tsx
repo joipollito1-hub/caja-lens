@@ -36,26 +36,21 @@ export default function VentasForm({ openingCash, openingYape, openingReceivable
   const anyNeg = cash < 0 || yapeSale < 0 || creditSale < 0
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#F5F5F5]">Ventas del día</h1>
         <p className="text-[#A3A3A3] text-sm">Pon los totales que ves ahora en caja, Yape y por cobrar. La app resta la base y calcula lo vendido. Compara con el POS.</p>
         {savedAt && <p className="text-xs text-emerald-400 mt-1">Datos guardados hoy cargados para revisión. Si corriges, guarda de nuevo.</p>}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Mini title="Efectivo base" value={money(currentCash)} sub="Antes de ventas del día" />
-        <Mini title="Yape base" value={money(currentYape)} sub="Antes de ventas del día" />
-        <Mini title="Por cobrar base" value={money(currentReceivable)} sub="Antes de ventas del día" />
-        <Mini title="Apertura" value={`${money(openingCash)} / ${money(openingYape)} / ${money(openingReceivable)}`} sub="Efec / Yape / Fiado" />
-      </div>
+      <div className="grid gap-5 xl:grid-cols-12 items-start">
+        <div className="xl:col-span-7 space-y-5">
+          <CashCounter
+            applyLabel="Pasar a Efectivo total ahora"
+            onApply={(total) => setCashNow(total)}
+          />
 
-      <CashCounter
-        applyLabel="Pasar a Efectivo total ahora"
-        onApply={(total) => setCashNow(total)}
-      />
-
-      <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
+          <Card className="border-white/10 bg-white/[0.035] backdrop-blur-2xl">
         <CardHeader><CardTitle className="text-base text-[#F5F5F5]">Cuadre de ventas</CardTitle></CardHeader>
         <CardContent className="space-y-4">
           {state?.error && <div className="rounded-md border border-[#0A84FF]/30 bg-[#0A84FF]/10 p-3 text-sm text-[#0A84FF]">{state.error}</div>}
@@ -111,6 +106,33 @@ export default function VentasForm({ openingCash, openingYape, openingReceivable
           </div>
         </CardContent>
       </Card>
+        </div>
+
+        <div className="xl:col-span-5 space-y-4">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="wallet-smoke wallet-smoke-green wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-emerald-500/20 via-[#16181D] to-[#0B0C10] p-4 shadow-xl">
+              <span className="relative z-10 text-[10px] uppercase tracking-wider text-[#30D158] font-medium block">Efectivo base</span>
+              <span className="relative z-10 text-xl font-semibold text-white tabular-nums mt-1 block">{money(currentCash)}</span>
+              <span className="relative z-10 text-[10px] text-[#71717A] mt-1 block">Antes de ventas del día</span>
+            </div>
+            <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#0A84FF]/25 via-[#151824] to-[#0B0C10] p-4 shadow-xl">
+              <span className="relative z-10 text-[10px] uppercase tracking-wider text-[#0A84FF] font-medium block">Yape base</span>
+              <span className="relative z-10 text-xl font-semibold text-white tabular-nums mt-1 block">{money(currentYape)}</span>
+              <span className="relative z-10 text-[10px] text-[#71717A] mt-1 block">Antes de ventas del día</span>
+            </div>
+            <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-amber-500/20 via-[#1B1610] to-[#0B0907] p-4 shadow-xl">
+              <span className="relative z-10 text-[10px] uppercase tracking-wider text-[#FF9F0A] font-medium block">Por cobrar base</span>
+              <span className="relative z-10 text-xl font-semibold text-[#FF9F0A] tabular-nums mt-1 block">{money(currentReceivable)}</span>
+              <span className="relative z-10 text-[10px] text-[#71717A] mt-1 block">Fiado pendiente</span>
+            </div>
+            <Card className="p-4 flex flex-col justify-between">
+              <span className="text-[10px] uppercase tracking-wider text-[#A1A1AA] font-medium block">Apertura del turno</span>
+              <span className="text-xs font-semibold text-white tabular-nums mt-1 block">{money(openingCash)} / {money(openingYape)} / {money(openingReceivable)}</span>
+              <span className="text-[10px] text-[#71717A] mt-1 block">Efectivo / Yape / Fiado</span>
+            </Card>
+          </div>
+        </div>
+      </div>
     </div>
   )
 }

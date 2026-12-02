@@ -231,66 +231,52 @@ export function BilleteraClient({
 
   return (
     <div className="space-y-6">
-      {/* Perfil del dueño */}
-      <Card className="bg-[#111114]/95 border-white/[0.08]">
-        <CardContent className="p-5 flex flex-wrap items-center justify-between gap-4">
+      {/* Fila superior 3 columnas (12 cols): Perfil + Deuda Principal + Crédito Comparativo */}
+      <div className="grid gap-4 xl:grid-cols-12">
+        {/* Perfil del dueño (4 cols) */}
+        <Card className="xl:col-span-4 p-5 flex flex-col justify-between min-h-[190px]">
           <div className="flex items-center gap-4">
-            <div className="relative">
+            <div className="relative shrink-0">
               <img
                 src={avatarUrl}
                 alt={user.name}
-                className="w-16 h-16 rounded-2xl object-cover border border-white/15 bg-white/[0.04]"
+                className="w-16 h-16 rounded-2xl object-cover border border-white/20 bg-white/[0.04]"
               />
               <label className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-[#0A84FF] text-white flex items-center justify-center cursor-pointer shadow-lg hover:opacity-90 transition-opacity" title="Cambiar foto">
                 <Camera className="w-3.5 h-3.5" />
                 <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
               </label>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-semibold text-white tracking-tight">Mi Billetera · {user.name}</h1>
-                <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0A84FF]/15 text-[#0A84FF] border border-[#0A84FF]/30">
-                  Solo dueño
-                </span>
-              </div>
-              <p className="text-xs text-[#A3A3A3] mt-0.5">
-                Control de tu deuda personal, crédito comparativo y enlace en tiempo real con Caja Lens.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4 text-right">
-            <div>
-              <span className="text-[11px] text-[#737373] block">Caja actual (Efectivo + Yape)</span>
-              <span className="text-base font-semibold text-[#10B981] tabular-nums">{fmtMoney(accounts.total)}</span>
-              <span className="text-[11px] text-[#737373] block tabular-nums">
-                Efec. {fmtMoney(accounts.cash)} · Yape {fmtMoney(accounts.yape)}
+            <div className="min-w-0">
+              <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#0A84FF]/15 text-[#0A84FF] border border-[#0A84FF]/30 inline-block mb-1">
+                Solo dueño
               </span>
+              <h1 className="text-base font-semibold text-white tracking-tight truncate">Mi Billetera · {user.name}</h1>
+              <p className="text-[11px] text-[#71717A] truncate">{user.email}</p>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      {feedback && (
-        <div className={`rounded-xl border px-4 py-3 text-xs flex items-center gap-2 ${
-          feedback.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"
-        }`}>
-          {feedback.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
-          <span>{feedback.msg}</span>
-        </div>
-      )}
+          <div className="mt-4 pt-3 border-t border-white/[0.07] flex items-center justify-between">
+            <div>
+              <span className="text-[10px] uppercase tracking-wider text-[#71717A] block">Caja actual</span>
+              <span className="text-lg font-semibold text-[#30D158] tabular-nums">{fmtMoney(accounts.total)}</span>
+            </div>
+            <div className="text-right text-[11px] text-[#A1A1AA] tabular-nums">
+              <div>Efec. <span className="text-white">{fmtMoney(accounts.cash)}</span></div>
+              <div>Yape <span className="text-white">{fmtMoney(accounts.yape)}</span></div>
+            </div>
+          </div>
+        </Card>
 
-      {/* 2 Tarjetas principales limpias estilo Apple Wallet */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        {/* Deuda Principal - Metal Card limpia */}
-        <div className="wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-6 shadow-2xl flex flex-col justify-between min-h-[176px]">
+        {/* Deuda Principal - Metal Card (4 cols) */}
+        <div className="xl:col-span-4 wallet-smoke wallet-card-hover relative overflow-hidden rounded-2xl border border-white/15 bg-gradient-to-br from-[#1E222B] via-[#12141A] to-[#08090C] p-5 shadow-2xl flex flex-col justify-between min-h-[190px]">
           <div className="relative z-10 flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-widest text-[#A1A1AA] flex items-center gap-1.5">
               <Wallet className="w-3.5 h-3.5 text-[#0A84FF]" /> Deuda Principal · Caja
             </span>
             <span className="text-[10px] text-[#71717A] tracking-widest">•••• EFEC</span>
           </div>
-          <div className="relative z-10 my-4">
+          <div className="relative z-10 my-3">
             <div className="text-3xl font-semibold text-white tabular-nums tracking-tight">{fmtMoney(summary.currentCashDebt)}</div>
             <p className="text-[11px] text-[#A1A1AA] mt-1">Saldo actual pendiente en efectivo/caja</p>
           </div>
@@ -300,15 +286,15 @@ export function BilleteraClient({
           </div>
         </div>
 
-        {/* Deuda en Crédito - Gradient Wallet Card limpia */}
-        <div className="wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-6 shadow-2xl flex flex-col justify-between min-h-[176px]">
+        {/* Deuda en Crédito - Gradient Wallet Card (4 cols) */}
+        <div className="xl:col-span-4 wallet-smoke wallet-smoke-amber wallet-card-hover relative overflow-hidden rounded-2xl border border-amber-400/20 bg-gradient-to-br from-[#2B2114] via-[#17130E] to-[#0B0907] p-5 shadow-2xl flex flex-col justify-between min-h-[190px]">
           <div className="relative z-10 flex items-center justify-between">
             <span className="text-[11px] font-medium uppercase tracking-widest text-amber-300/80 flex items-center gap-1.5">
               <CreditCard className="w-3.5 w-3.5 text-[#FF9F0A]" /> Crédito · Comparativa
             </span>
             <span className="text-[10px] text-amber-200/40 tracking-widest">•••• CRED</span>
           </div>
-          <div className="relative z-10 my-4">
+          <div className="relative z-10 my-3">
             <div className="text-3xl font-semibold text-[#FF9F0A] tabular-nums tracking-tight">{fmtMoney(summary.currentCreditDebt)}</div>
             <p className="text-[11px] text-[#A1A1AA] mt-1">Apartado comparativo independiente</p>
           </div>
@@ -318,6 +304,15 @@ export function BilleteraClient({
           </div>
         </div>
       </div>
+
+      {feedback && (
+        <div className={`rounded-xl border px-4 py-3 text-xs flex items-center gap-2 ${
+          feedback.ok ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" : "border-rose-500/30 bg-rose-500/10 text-rose-300"
+        }`}>
+          {feedback.ok ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertCircle className="w-4 h-4 shrink-0" />}
+          <span>{feedback.msg}</span>
+        </div>
+      )}
 
       {/* Desglose detallado separado + Simulador */}
       <div className="grid gap-4 lg:grid-cols-12">
@@ -374,19 +369,24 @@ export function BilleteraClient({
       {/* Acciones de Mi Billetera */}
       <Card className="bg-white/[0.035] backdrop-blur-2xl border-white/[0.08]">
         <CardHeader className="pb-3">
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant={tab === "pay" ? "default" : "outline"} onClick={() => setTab("pay")} className="text-xs">
-              <ArrowUpCircle className="w-3.5 h-3.5 mr-1.5" /> Pagar / Subir a Caja
-            </Button>
-            <Button size="sm" variant={tab === "take" ? "default" : "outline"} onClick={() => setTab("take")} className="text-xs">
-              <ArrowDownCircle className="w-3.5 h-3.5 mr-1.5" /> Sacar de Caja (Retiro)
-            </Button>
-            <Button size="sm" variant={tab === "external" ? "default" : "outline"} onClick={() => setTab("external")} className="text-xs">
-              <Wallet className="w-3.5 h-3.5 mr-1.5" /> Registro externo (sin Caja)
-            </Button>
-            <Button size="sm" variant={tab === "bases" ? "default" : "outline"} onClick={() => setTab("bases")} className="text-xs">
-              Ajustar montos base
-            </Button>
+          <div className="inline-flex flex-wrap gap-1.5 rounded-xl bg-white/[0.04] p-1 border border-white/[0.07]">
+            {[
+              { id: "pay", label: "Pagar / Subir a Caja", icon: <ArrowUpCircle className="w-3.5 h-3.5" /> },
+              { id: "take", label: "Sacar de Caja (Retiro)", icon: <ArrowDownCircle className="w-3.5 h-3.5" /> },
+              { id: "external", label: "Registro externo (sin Caja)", icon: <Wallet className="w-3.5 h-3.5" /> },
+              { id: "bases", label: "Ajustar montos base", icon: null },
+            ].map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setTab(t.id as any)}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                  tab === t.id ? "bg-[#0A84FF] text-white shadow-sm" : "text-[#A1A1AA] hover:text-white hover:bg-white/[0.05]"
+                }`}
+              >
+                {t.icon} {t.label}
+              </button>
+            ))}
           </div>
         </CardHeader>
         <CardContent>
